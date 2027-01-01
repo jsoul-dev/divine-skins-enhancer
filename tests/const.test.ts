@@ -17,12 +17,14 @@ test('normalize collapses whitespace and lowercases text', () => {
   assert.equal(normalize(undefined), '');
 });
 
-test('TITLE_MAP recognizes all three target popups', () => {
+test('TITLE_MAP recognizes all five target popups', () => {
   assert.equal(TITLE_MAP.get('one small ask')?.id, 'adblock-ask');
   assert.equal(TITLE_MAP.get('keep blocking ads?')?.id, 'adblock-confirm');
   const upsell = TITLE_MAP.get('tired of waiting?');
   assert.equal(upsell?.id, 'download-upsell');
   assert.equal(upsell?.fallbackButtonText, 'skip');
+  assert.equal(TITLE_MAP.get('enjoying free mods?')?.id, 'post-download-upsell');
+  assert.equal(TITLE_MAP.get('see what divine+ actually does')?.id, 'video-upsell');
 });
 
 test('ADBLOCK_COOKIE uses SameSite=Lax and Secure attributes', () => {
@@ -50,6 +52,8 @@ test('QUICK_MATCH_RE triggers on all relevant popup, promo, and countdown text',
   assert.equal(QUICK_MATCH_RE.test('Tired of waiting?'), true);
   assert.equal(QUICK_MATCH_RE.test('One small ask'), true);
   assert.equal(QUICK_MATCH_RE.test('Keep blocking ads?'), true);
+  assert.equal(QUICK_MATCH_RE.test('Enjoying free mods?'), true);
+  assert.equal(QUICK_MATCH_RE.test('See what Divine+ actually does'), true);
   assert.equal(QUICK_MATCH_RE.test('Help keep Divine running'), true);
   assert.equal(QUICK_MATCH_RE.test('Skip in 2s'), true);
   assert.equal(QUICK_MATCH_RE.test('Mod is ready to download in 9 seconds.'), true);

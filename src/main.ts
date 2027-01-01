@@ -1,8 +1,13 @@
 import { startPopupObserver } from '@/observer';
-import { applySuppressionFlags, injectHideStyle, setNoAnchorAdState } from '@/suppression';
+import {
+  applySuppressionFlags,
+  injectHideStyle,
+  installAdBlockDetector,
+  setNoAnchorAdState,
+} from '@/suppression';
 import { installTimerAccelerator } from '@/timers';
 
-// 1. Suppress adblock and upsell popups immediately at document-start before site scripts run
+// 1. Suppress adblock, anchor-ad, and upsell popups immediately at document-start before site scripts run
 applySuppressionFlags();
 injectHideStyle();
 setNoAnchorAdState(true);
@@ -17,4 +22,7 @@ document.addEventListener('visibilitychange', () => {
 const timers = installTimerAccelerator();
 
 // 3. Observe DOM mutations synchronously before paint for zero-flash dismissal & countdown detection
-startPopupObserver(timers);
+const observer = startPopupObserver(timers);
+
+// 4. Detect blocked Aditude loader scripts to cleanly collapse empty "Loading ad..." boxes
+installAdBlockDetector(undefined, document, () => observer.scan());

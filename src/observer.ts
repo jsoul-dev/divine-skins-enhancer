@@ -22,10 +22,15 @@ import {
   isVisible,
   needsDeferredScan,
 } from '@/dom';
-import { applySuppressionFlags, injectHideStyle, setNoAnchorAdState } from '@/suppression';
+import {
+  applySuppressionFlags,
+  injectHideStyle,
+  isAdLoaderBlocked,
+  setNoAnchorAdState,
+} from '@/suppression';
 import type { TimerAccelerator } from '@/timers';
 
-export function startPopupObserver(timers: TimerAccelerator): void {
+export function startPopupObserver(timers: TimerAccelerator): { scan: () => void } {
   const lastClickedAt = new Map<string, number>();
   const currentlyHidden = new Set<Element>();
   const currentlyCollapsed = new Set<Element>();
@@ -109,7 +114,7 @@ export function startPopupObserver(timers: TimerAccelerator): void {
     }
 
     if (allowInlinePromos) {
-      for (const rail of findEmptyAdRails()) {
+      for (const rail of findEmptyAdRails(document, isAdLoaderBlocked())) {
         rail.setAttribute(COLLAPSED_ATTR, '1');
         activeCollapsed.add(rail);
       }
@@ -193,4 +198,6 @@ export function startPopupObserver(timers: TimerAccelerator): void {
   }
 
   mount();
+
+  return { scan: scheduleScan };
 }

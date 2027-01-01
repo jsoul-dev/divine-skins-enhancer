@@ -1,6 +1,12 @@
 import {
   ADBLOCK_COOKIE,
+  ADBLOCK_RELOAD_ATTEMPTS_KEY,
+  ADBLOCK_SUPPRESSED_GIFT_KEY,
+  ADS_BLOCKED_ATTR,
+  AD_LOADER_URL_RE,
+  ANCHOR_AD_DISMISSED_KEY,
   COLLAPSED_ATTR,
+  DONATIONS_MILESTONE_KEY,
   DONATIONS_PROMPT_KEY,
   HIDDEN_ATTR,
   HOUSE_AD_SELECTOR,
@@ -24,6 +30,7 @@ export function applySuppressionFlags(
   doc: CookieDocLike = document,
   storage: StorageLike | null = getLocalStorageSafe(),
   now: () => number = Date.now,
+  session: StorageLike | null = getSessionStorageSafe(),
 ): void {
   const timestamp = String(now());
   try {
@@ -32,13 +39,24 @@ export function applySuppressionFlags(
     // Ignore restricted cookie contexts
   }
 
+  if (session) {
+    try {
+      session.setItem(ANCHOR_AD_DISMISSED_KEY, 'true');
+      session.setItem(ADBLOCK_SUPPRESSED_GIFT_KEY, '1');
+    } catch {
+      // Ignore restricted sessionStorage contexts
+    }
+  }
+
   if (!storage) return;
 
   try {
     storage.removeItem(LEGACY_CACHE_KEY);
+    storage.removeItem(ADBLOCK_RELOAD_ATTEMPTS_KEY);
     storage.setItem(POST_DOWNLOAD_UPSELL_KEY, timestamp);
     storage.setItem(VIDEO_UPSELL_KEY, 'true');
     storage.setItem(DONATIONS_PROMPT_KEY, timestamp);
+    storage.setItem(DONATIONS_MILESTONE_KEY, '100');
   } catch {
     // Ignore storage quota or privacy-mode errors
   }
@@ -62,7 +80,8 @@ export function injectHideStyle(doc: Document = document): void {
       animation: none !important;
     }
     [${COLLAPSED_ATTR}="1"],
-    ${HOUSE_AD_SELECTOR} {
+    ${HOUSE_AD_SELECTOR},
+    html[${ADS_BLOCKED_ATTR}="1"] .aditude-ad-container:not(:has(iframe)) {
       display: none !important;
     }
     html[${NO_ANCHOR_AD_ATTR}="1"] {
@@ -72,21 +91,85 @@ export function injectHideStyle(doc: Document = document): void {
   root.appendChild(style);
 }
 
-export function setNoAnchorAdState(collapsed: boolean, doc: Document = document): void {
+export function setHtmlFlag(attr: string, enabled: boolean, doc: Document = document): void {
   const html = doc.documentElement;
   if (!html) return;
-  if (collapsed) {
-    if (html.getAttribute(NO_ANCHOR_AD_ATTR) !== '1') {
-      html.setAttribute(NO_ANCHOR_AD_ATTR, '1');
+  if (enabled) {
+    if (html.getAttribute(attr) !== '1') {
+      html.setAttribute(attr, '1');
     }
-  } else if (html.hasAttribute(NO_ANCHOR_AD_ATTR)) {
-    html.removeAttribute(NO_ANCHOR_AD_ATTR);
+  } else if (html.hasAttribute(attr)) {
+    html.removeAttribute(attr);
+  }
+}
+
+export function setNoAnchorAdState(collapsed: boolean, doc: Document = document): void {
+  setHtmlFlag(NO_ANCHOR_AD_ATTR, collapsed, doc);
+}
+
+export function isAdLoaderBlocked(doc: Document = document): boolean {
+  return doc.documentElement?.getAttribute(ADS_BLOCKED_ATTR) === '1';
+}
+
+export interface AdBlockDetectorHost {
+  addEventListener: typeof window.addEventListener;
+  __loadAditude?: { loaded?: boolean };
+  tude?: { refreshAdsViaDivMappings?: unknown };
+}
+
+export function installAdBlockDetector(
+  host: AdBlockDetectorHost = window as unknown as AdBlockDetectorHost,
+  doc: Document = document,
+  onDetected?: () => void,
+): void {
+  const markBlocked = (): void => {
+    if (isAdLoaderBlocked(doc)) return;
+    setHtmlFlag(ADS_BLOCKED_ATTR, true, doc);
+    onDetected?.();
+  };
+
+  host.addEventListener(
+    'error',
+    (event: Event) => {
+      const target = event.target as { tagName?: string; src?: string; href?: string } | null;
+      if (!target || target.tagName !== 'SCRIPT') return;
+      const url = target.src ?? '';
+      if (AD_LOADER_URL_RE.test(url)) {
+        markBlocked();
+      }
+    },
+    true,
+  );
+
+  // Fallback for MV3 document-start timing where aditude-loader.js already errored before our listener attached
+  const checkAfterLoad = (): void => {
+    if (
+      host.__loadAditude?.loaded &&
+      typeof host.tude?.refreshAdsViaDivMappings !== 'function' &&
+      !doc.querySelector('.aditude-ad-container iframe')
+    ) {
+      markBlocked();
+    }
+  };
+
+  if (doc.readyState === 'complete') {
+    checkAfterLoad();
+  } else {
+    host.addEventListener('load', checkAfterLoad, { once: true });
   }
 }
 
 function getLocalStorageSafe(): StorageLike | null {
   try {
     return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function getSessionStorageSafe(): StorageLike | null {
+  try {
+    return window.sessionStorage;
   } catch {
     return null;
   }

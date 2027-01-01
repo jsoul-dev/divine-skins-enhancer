@@ -201,9 +201,24 @@ export function findInlinePromoContainer(
   return target;
 }
 
-export function findEmptyAdRails(doc: Document = document): HTMLElement[] {
-  const emptyRails: HTMLElement[] = [];
+export function findEmptyAdRails(doc: Document = document, adsBlocked = false): HTMLElement[] {
+  const emptyRails = new Set<HTMLElement>();
   const adExcludedSelector = `${AD_CONTAINER_SELECTOR}, ${HOUSE_AD_SELECTOR}, [${COLLAPSED_ATTR}="1"]`;
+
+  const hasNonAdText = (container: HTMLElement): boolean => {
+    const walker = doc.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const parentEl = node.parentElement;
+      if (!parentEl || NON_CONTENT_TAGS.has(parentEl.tagName)) continue;
+      if (!(node.nodeValue ?? '').trim()) continue;
+      const excluded = parentEl.closest(adExcludedSelector);
+      if (!excluded || excluded === container) {
+        return true;
+      }
+    }
+    return false;
+  };
 
   for (const aside of doc.querySelectorAll('aside')) {
     if (!(aside instanceof HTMLElement)) continue;
@@ -219,27 +234,45 @@ export function findEmptyAdRails(doc: Document = document): HTMLElement[] {
     );
     if (hasLiveAdContainer) continue;
 
-    // Only collapse the <aside> when it contains no real non-ad text outside ad/house-ad wrappers
-    const walker = doc.createTreeWalker(aside, NodeFilter.SHOW_TEXT);
-    let hasRealContent = false;
-    let node: Node | null;
-    while ((node = walker.nextNode())) {
-      const parentEl = node.parentElement;
-      if (!parentEl || NON_CONTENT_TAGS.has(parentEl.tagName)) continue;
-      if (!(node.nodeValue ?? '').trim()) continue;
-      const excluded = parentEl.closest(adExcludedSelector);
-      if (!excluded || excluded === aside) {
-        hasRealContent = true;
-        break;
-      }
-    }
-
-    if (!hasRealContent) {
-      emptyRails.push(aside);
+    if (!hasNonAdText(aside)) {
+      emptyRails.add(aside);
     }
   }
 
-  return emptyRails;
+  // When Aditude is confirmed blocked, also collapse empty "Loading ad..." slot wrappers
+  // (e.g. #pb-slot-incontent-2 / #pb-slot-incontent-3-page / fixed left/right 160px rails).
+  if (adsBlocked) {
+    const nonAdInteractiveSelector =
+      'main, nav, header, footer, input, form, video, canvas, iframe, button, a:not([data-house]):not([href*="src=house_ad"])';
+
+    for (const slot of doc.querySelectorAll(AD_CONTAINER_SELECTOR)) {
+      if (!(slot instanceof HTMLElement)) continue;
+      if (slot.querySelector('iframe')) continue;
+
+      let target: HTMLElement = slot;
+      let parent = slot.parentElement;
+      for (
+        let depth = 0;
+        depth < 3 && parent && parent !== doc.body && parent !== doc.documentElement;
+        depth++
+      ) {
+        if (
+          parent.id === 'root' ||
+          LANDMARK_TAGS.has(parent.tagName) ||
+          parent.querySelector(nonAdInteractiveSelector) ||
+          hasNonAdText(parent)
+        ) {
+          break;
+        }
+        target = parent;
+        parent = parent.parentElement;
+      }
+
+      emptyRails.add(target);
+    }
+  }
+
+  return Array.from(emptyRails);
 }
 
 export function hasVisibleAnchorAd(doc: Document = document, win: Window = window): boolean {

@@ -16,13 +16,19 @@ export interface InlinePromoSpec {
 export const HIDDEN_ATTR = 'data-ds-hidden';
 export const COLLAPSED_ATTR = 'data-ds-collapsed';
 export const NO_ANCHOR_AD_ATTR = 'data-ds-no-anchor-ad';
+export const ADS_BLOCKED_ATTR = 'data-ds-ads-blocked';
 export const STYLE_ELEMENT_ID = 'ds-enhancer-style';
 export const LEGACY_CACHE_KEY = '__ds_popup_suppression_v1';
 
 export const ADBLOCK_COOKIE = 'adblockNoticeSeen=1; path=/; max-age=31536000; SameSite=Lax; Secure';
+export const ADBLOCK_RELOAD_ATTEMPTS_KEY = 'adblockReloadAttempts';
+export const ADBLOCK_SUPPRESSED_GIFT_KEY = 'adblockSuppressedByGift';
+export const ANCHOR_AD_DISMISSED_KEY = 'anchor-ad-dismissed';
 export const POST_DOWNLOAD_UPSELL_KEY = 'divinePlus.postDownloadUpsellLastShown';
 export const VIDEO_UPSELL_KEY = 'divinePlus.videoUpsellShown';
 export const DONATIONS_PROMPT_KEY = 'donations.promptLastShown';
+export const DONATIONS_MILESTONE_KEY = 'donations.milestoneShown';
+export const AD_LOADER_URL_RE = /(?:aditude-loader\.js|prebid-load\.js)/i;
 
 export const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog';
 export const HOUSE_AD_SELECTOR = 'a[data-house], a[href*="src=house_ad"]';
@@ -63,7 +69,7 @@ export const INLINE_PROMO_MAP: ReadonlyMap<string, InlinePromoSpec> = new Map(
 export const SKIP_COUNTDOWN_RE = /skip\s+in\s*\d+\s*s/i;
 export const DOWNLOAD_COUNTDOWN_RE = /ready\s+to\s+download\s+in\s*\d+\s*seconds?/i;
 export const QUICK_MATCH_RE =
-  /tired of waiting\?|one small ask|keep blocking ads\?|help keep divine running|ready to download in|skip\s+in\s*\d+\s*s/i;
+  /tired of waiting\?|one small ask|keep blocking ads\?|enjoying free mods\?|see what divine\+ actually does|help keep divine running|ready to download in|skip\s+in\s*\d+\s*s/i;
 
 export const POPUPS: readonly PopupSpec[] = [
   {
@@ -83,6 +89,18 @@ export const POPUPS: readonly PopupSpec[] = [
     verify: ['get divine+', 'no waiting and no ads'],
     fallbackButtonText: 'skip',
     hasCountdown: true,
+  },
+  {
+    id: 'post-download-upsell',
+    title: 'enjoying free mods?',
+    verify: ['no ads and faster downloads', '75% goes to creators'],
+    fallbackButtonText: 'maybe later',
+  },
+  {
+    id: 'video-upsell',
+    title: 'see what divine+ actually does',
+    verify: ['get divine+', 'maybe later'],
+    fallbackButtonText: 'maybe later',
   },
 ];
 

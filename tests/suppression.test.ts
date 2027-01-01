@@ -2,15 +2,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   ADBLOCK_COOKIE,
+  ADBLOCK_RELOAD_ATTEMPTS_KEY,
+  ADBLOCK_SUPPRESSED_GIFT_KEY,
+  ADS_BLOCKED_ATTR,
+  ANCHOR_AD_DISMISSED_KEY,
+  DONATIONS_MILESTONE_KEY,
   DONATIONS_PROMPT_KEY,
   LEGACY_CACHE_KEY,
   NO_ANCHOR_AD_ATTR,
   POST_DOWNLOAD_UPSELL_KEY,
   VIDEO_UPSELL_KEY,
 } from '@/const';
-import { applySuppressionFlags, setNoAnchorAdState } from '@/suppression';
+import {
+  applySuppressionFlags,
+  installAdBlockDetector,
+  setNoAnchorAdState,
+  type AdBlockDetectorHost,
+} from '@/suppression';
 
-test('applySuppressionFlags sets cookie, refreshes upsell keys, and cleans legacy cache', () => {
+test('applySuppressionFlags sets cookie, refreshes localStorage/sessionStorage keys, and cleans stale keys', () => {
   const cookies: string[] = [];
   const doc = {
     get cookie() {
@@ -21,7 +31,10 @@ test('applySuppressionFlags sets cookie, refreshes upsell keys, and cleans legac
     },
   };
 
-  const store = new Map<string, string>([[LEGACY_CACHE_KEY, '{"stale":true}']]);
+  const store = new Map<string, string>([
+    [LEGACY_CACHE_KEY, '{"stale":true}'],
+    [ADBLOCK_RELOAD_ATTEMPTS_KEY, '2'],
+  ]);
   const storage = {
     setItem(key: string, value: string) {
       store.set(key, value);
@@ -31,13 +44,27 @@ test('applySuppressionFlags sets cookie, refreshes upsell keys, and cleans legac
     },
   };
 
-  applySuppressionFlags(doc, storage, () => 1798798000000);
+  const sessionMap = new Map<string, string>();
+  const session = {
+    setItem(key: string, value: string) {
+      sessionMap.set(key, value);
+    },
+    removeItem(key: string) {
+      sessionMap.delete(key);
+    },
+  };
+
+  applySuppressionFlags(doc, storage, () => 1798798000000, session);
 
   assert.deepEqual(cookies, [ADBLOCK_COOKIE]);
   assert.equal(store.has(LEGACY_CACHE_KEY), false);
+  assert.equal(store.has(ADBLOCK_RELOAD_ATTEMPTS_KEY), false);
   assert.equal(store.get(POST_DOWNLOAD_UPSELL_KEY), '1798798000000');
   assert.equal(store.get(VIDEO_UPSELL_KEY), 'true');
   assert.equal(store.get(DONATIONS_PROMPT_KEY), '1798798000000');
+  assert.equal(store.get(DONATIONS_MILESTONE_KEY), '100');
+  assert.equal(sessionMap.get(ANCHOR_AD_DISMISSED_KEY), 'true');
+  assert.equal(sessionMap.get(ADBLOCK_SUPPRESSED_GIFT_KEY), '1');
 });
 
 test('setNoAnchorAdState toggles data-ds-no-anchor-ad on documentElement without redundant writes', () => {
@@ -73,4 +100,67 @@ test('setNoAnchorAdState toggles data-ds-no-anchor-ad on documentElement without
   setNoAnchorAdState(false, fakeDoc);
   assert.equal(attrs.has(NO_ANCHOR_AD_ATTR), false);
   assert.equal(writes, 2);
+});
+
+test('installAdBlockDetector marks blocked Aditude scripts and ignores healthy or app scripts', () => {
+  const makeFakeDoc = (readyState: DocumentReadyState = 'loading') => {
+    const attrs = new Map<string, string>();
+    return {
+      attrs,
+      doc: {
+        readyState,
+        querySelector: () => null,
+        documentElement: {
+          getAttribute: (name: string) => attrs.get(name) ?? null,
+          hasAttribute: (name: string) => attrs.has(name),
+          setAttribute: (name: string, value: string) => attrs.set(name, value),
+          removeAttribute: (name: string) => attrs.delete(name),
+        },
+      } as unknown as Document,
+    };
+  };
+
+  // 1. Script error on aditude-loader.js sets data-ds-ads-blocked="1" and fires callback
+  const listeners = new Map<string, Array<(e: Event) => void>>();
+  const host: AdBlockDetectorHost = {
+    addEventListener(type: string, fn: EventListenerOrEventListenerObject) {
+      const list = listeners.get(type) ?? [];
+      list.push(fn as (e: Event) => void);
+      listeners.set(type, list);
+    },
+    __loadAditude: { loaded: true },
+  };
+  const { attrs, doc } = makeFakeDoc('loading');
+  let detectedCount = 0;
+  installAdBlockDetector(host, doc, () => {
+    detectedCount += 1;
+  });
+
+  // Unrelated /assets/ script error is ignored
+  for (const fn of listeners.get('error') ?? []) {
+    fn({
+      target: { tagName: 'SCRIPT', src: 'https://divineskins.gg/assets/index-v2.js' },
+    } as unknown as Event);
+  }
+  assert.equal(attrs.has(ADS_BLOCKED_ATTR), false);
+  assert.equal(detectedCount, 0);
+
+  // Blocked aditude-loader.js triggers detection once
+  for (const fn of listeners.get('error') ?? []) {
+    fn({
+      target: { tagName: 'SCRIPT', src: 'https://htlbid.com/v3/divineskins.gg/aditude-loader.js' },
+    } as unknown as Event);
+  }
+  assert.equal(attrs.get(ADS_BLOCKED_ATTR), '1');
+  assert.equal(detectedCount, 1);
+
+  // 2. Non-adblocker user with live window.tude.refreshAdsViaDivMappings is NOT marked blocked on load
+  const { attrs: healthyAttrs, doc: healthyDoc } = makeFakeDoc('complete');
+  const healthyHost: AdBlockDetectorHost = {
+    addEventListener() {},
+    __loadAditude: { loaded: true },
+    tude: { refreshAdsViaDivMappings: () => {} },
+  };
+  installAdBlockDetector(healthyHost, healthyDoc);
+  assert.equal(healthyAttrs.has(ADS_BLOCKED_ATTR), false);
 });
