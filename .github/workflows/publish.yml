@@ -193,9 +193,9 @@ jobs:
                   <span>Install Directly (GitHub Pages)</span>
                   <span class="hint">Auto-updates via .meta.js</span>
                 </a>
-                <a class="btn secondary" href="https://github.com/${process.env.REPO}">
-                  <span>View Source on GitHub</span>
-                  <span class="hint">MIT Licensed</span>
+                <a class="btn secondary" href="https://greasyfork.org/en/scripts/614192-divineskins-enhancer">
+                  <span>Install via Greasy Fork</span>
+                  <span class="hint">Recommended · Webhook synced</span>
                 </a>
               </div>
               <p style="font-size:13px;margin-bottom:16px;">
