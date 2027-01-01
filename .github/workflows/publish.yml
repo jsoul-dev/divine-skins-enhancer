@@ -111,6 +111,7 @@ jobs:
           fs.writeFileSync('dist/install.meta.js', injectHeaders(metaJs), 'utf8');
           fs.writeFileSync('dist/.nojekyll', '', 'utf8');
           fs.copyFileSync('brand/icon.svg', 'dist/icon.svg');
+          fs.copyFileSync('brand/logo-dark.svg', 'dist/logo.svg');
 
           const html = `<!doctype html>
           <html lang="en">
@@ -151,9 +152,7 @@ jobs:
                 font-weight: 600;
                 margin-bottom: 14px;
               }
-              .header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-              .header img { width: 44px; height: 44px; }
-              h1 { margin: 0; font-size: 22px; }
+              .brand-logo { display: block; width: 320px; max-width: 100%; height: auto; margin: 0 0 12px; }
               p { color: #b6b4c2; line-height: 1.55; font-size: 15px; }
               .actions { display: grid; gap: 10px; margin: 20px 0 18px; }
               a.btn {
@@ -190,10 +189,7 @@ jobs:
           <body>
             <main>
               <span class="badge">v${pkg.version} · Auto-Updating</span>
-              <div class="header">
-                <img src="./icon.svg" alt="" />
-                <h1>DivineSkins Enhancer</h1>
-              </div>
+              <img class="brand-logo" src="./logo.svg" alt="DivineSkins Enhancer" />
               <p>${pkg.description}</p>
               <div class="actions">
                 <a class="btn primary" href="./install.user.js">
@@ -238,8 +234,9 @@ jobs:
           cp dist/install.meta.js .
           cp dist/index.html .
           cp dist/icon.svg .
+          cp dist/logo.svg .
           cp dist/.nojekyll .
-          git add divineskins-enhancer.user.js divineskins-enhancer.meta.js install.user.js install.meta.js index.html icon.svg .nojekyll
+          git add divineskins-enhancer.user.js divineskins-enhancer.meta.js install.user.js install.meta.js index.html icon.svg logo.svg .nojekyll
           git commit -m "chore(dist): publish ${{ github.ref_name }}"
           git push origin HEAD:refs/heads/dist --force
 

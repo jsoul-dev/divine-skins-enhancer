@@ -1,6 +1,9 @@
 <div align="center">
-  <img alt="DivineSkins Enhancer" src="https://raw.githubusercontent.com/jsoul-dev/divineskins-enhancer/main/brand/icon.svg" width="76" height="76" />
-  <h1>DivineSkins Enhancer</h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./brand/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./brand/logo-light.svg" />
+    <img alt="DivineSkins Enhancer" src="./brand/logo-light.svg" width="420" />
+  </picture>
 
   <p><strong>Zero-flash popup suppression and instant download countdowns for <a href="https://divineskins.gg/">divineskins.gg</a>.</strong></p>
 
@@ -8,7 +11,6 @@
     <a href="https://greasyfork.org/en/scripts/614192-divineskins-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-1.0.1-8b44e8?style=flat-square" /></a>
     <a href="https://greasyfork.org/en/scripts/614192-divineskins-enhancer"><img alt="Greasy Fork" src="https://img.shields.io/badge/Greasy%20Fork-recommended-670000?style=flat-square" /></a>
     <a href="https://jsoul-dev.github.io/divineskins-enhancer/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-direct%20install-2563eb?style=flat-square" /></a>
-    <a href="https://github.com/jsoul-dev/divineskins-enhancer/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/jsoul-dev/divineskins-enhancer/ci.yml?branch=main&style=flat-square&label=CI" /></a>
     <a href="https://github.com/jsoul-dev/divineskins-enhancer/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" /></a>
   </p>
 
