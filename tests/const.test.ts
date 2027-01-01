@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  ADBLOCK_COOKIE,
   DOWNLOAD_COUNTDOWN_RE,
   QUICK_MATCH_RE,
   SKIP_COUNTDOWN_RE,
@@ -17,7 +18,14 @@ test('normalize collapses whitespace and lowercases text', () => {
 test('TITLE_MAP recognizes all three target popups', () => {
   assert.equal(TITLE_MAP.get('one small ask')?.id, 'adblock-ask');
   assert.equal(TITLE_MAP.get('keep blocking ads?')?.id, 'adblock-confirm');
-  assert.equal(TITLE_MAP.get('tired of waiting?')?.id, 'download-upsell');
+  const upsell = TITLE_MAP.get('tired of waiting?');
+  assert.equal(upsell?.id, 'download-upsell');
+  assert.equal(upsell?.fallbackButtonText, 'skip');
+});
+
+test('ADBLOCK_COOKIE uses SameSite=Lax and Secure attributes', () => {
+  assert.match(ADBLOCK_COOKIE, /SameSite=Lax/);
+  assert.match(ADBLOCK_COOKIE, /Secure/);
 });
 
 test('SKIP_COUNTDOWN_RE matches concatenated modal textContent without spaces', () => {

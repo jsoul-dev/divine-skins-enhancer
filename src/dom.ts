@@ -1,5 +1,12 @@
 import type { PopupSpec } from '@/const';
-import { CLOSE_TEXTS, HIDDEN_ATTR, QUICK_MATCH_RE, SKIP_COUNTDOWN_RE, normalize } from '@/const';
+import {
+  CLOSE_TEXTS,
+  DIALOG_SELECTOR,
+  HIDDEN_ATTR,
+  QUICK_MATCH_RE,
+  SKIP_COUNTDOWN_RE,
+  normalize,
+} from '@/const';
 
 export function isVisible(el: Element | null): el is HTMLElement {
   if (!el || !(el instanceof HTMLElement) || !el.isConnected) return false;
@@ -73,9 +80,7 @@ export function findModal(titleEl: HTMLElement, popup: PopupSpec): HTMLElement |
     return popup.verify.some((phrase) => text.includes(phrase));
   };
 
-  const semanticModal = titleEl.closest(
-    '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog',
-  );
+  const semanticModal = titleEl.closest(DIALOG_SELECTOR);
   if (semanticModal instanceof HTMLElement && matchesVerify(semanticModal)) {
     return semanticModal;
   }
@@ -105,7 +110,7 @@ export function hideOverlay(modal: HTMLElement, activeHidden: Set<Element>): voi
   let cur: HTMLElement | null = modal;
 
   while (cur && cur !== document.body && cur !== document.documentElement && cur.id !== 'root') {
-    if (cur.querySelector('main, nav, header')) break;
+    if (cur.querySelector('main, nav')) break;
     if (window.getComputedStyle(cur).position === 'fixed') {
       target = cur;
     }
@@ -116,32 +121,89 @@ export function hideOverlay(modal: HTMLElement, activeHidden: Set<Element>): voi
   activeHidden.add(target);
 
   // Also hide a separate sibling backdrop (e.g. Radix UI portals)
-  const prev = target.previousElementSibling;
-  if (
-    prev instanceof HTMLElement &&
-    (prev.textContent ?? '').trim() === '' &&
-    window.getComputedStyle(prev).position === 'fixed'
-  ) {
-    prev.setAttribute(HIDDEN_ATTR, '1');
-    activeHidden.add(prev);
+  for (const sibling of [target.previousElementSibling, target.nextElementSibling]) {
+    if (
+      sibling instanceof HTMLElement &&
+      (sibling.textContent ?? '').trim() === '' &&
+      window.getComputedStyle(sibling).position === 'fixed'
+    ) {
+      sibling.setAttribute(HIDDEN_ATTR, '1');
+      activeHidden.add(sibling);
+    }
   }
 }
+
+function isElementLike(node: Node | null): node is Element {
+  return Boolean(node && node.nodeType === 1 && typeof (node as Element).closest === 'function');
+}
+
+const INLINE_WRAPPER_TAGS: ReadonlySet<string> = new Set(['SPAN', 'STRONG', 'B', 'EM', 'SMALL']);
 
 export function hasRelevantMutation(records: readonly MutationRecord[]): boolean {
   for (const record of records) {
     if (record.type === 'characterData') {
       if (QUICK_MATCH_RE.test(record.target.nodeValue ?? '')) return true;
+      const parent = record.target.parentElement;
+      if (parent && parent.id !== 'root' && parent.tagName !== 'BODY') {
+        if (QUICK_MATCH_RE.test(parent.textContent ?? '')) return true;
+        const grandParent = INLINE_WRAPPER_TAGS.has(parent.tagName) ? parent.parentElement : null;
+        if (
+          grandParent &&
+          grandParent.id !== 'root' &&
+          grandParent.tagName !== 'BODY' &&
+          QUICK_MATCH_RE.test(grandParent.textContent ?? '')
+        ) {
+          return true;
+        }
+      }
       continue;
     }
 
     if (record.addedNodes.length) {
       for (const added of record.addedNodes) {
-        if (QUICK_MATCH_RE.test(added.textContent ?? '')) return true;
+        if (
+          (added.nodeType === 1 || added.nodeType === 3) &&
+          QUICK_MATCH_RE.test(added.textContent ?? '')
+        ) {
+          return true;
+        }
       }
     }
 
-    if (record.target instanceof Element && record.target.closest(`[${HIDDEN_ATTR}="1"]`)) {
+    if (isElementLike(record.target) && record.target.closest(`[${HIDDEN_ATTR}="1"]`)) {
       return true;
+    }
+  }
+
+  return false;
+}
+
+export function needsDeferredScan(records: readonly MutationRecord[]): boolean {
+  for (const record of records) {
+    if (record.type === 'childList') {
+      for (const node of record.addedNodes) {
+        if (node.nodeType === 1 || node.nodeType === 3) return true;
+      }
+      for (const node of record.removedNodes) {
+        if (node.nodeType === 1 || node.nodeType === 3) return true;
+      }
+      continue;
+    }
+
+    if (record.type === 'characterData') {
+      return true;
+    }
+
+    if (record.type === 'attributes' && isElementLike(record.target)) {
+      if (
+        record.attributeName === 'data-state' &&
+        record.target.getAttribute('data-state') === 'open'
+      ) {
+        return true;
+      }
+      if (record.target.closest(DIALOG_SELECTOR)) {
+        return true;
+      }
     }
   }
 

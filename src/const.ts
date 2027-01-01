@@ -10,10 +10,18 @@ export const HIDDEN_ATTR = 'data-ds-hidden';
 export const STYLE_ELEMENT_ID = 'ds-enhancer-style';
 export const LEGACY_CACHE_KEY = '__ds_popup_suppression_v1';
 
-export const ADBLOCK_COOKIE = 'adblockNoticeSeen=1; path=/; max-age=31536000; SameSite=Lax';
+export const ADBLOCK_COOKIE = 'adblockNoticeSeen=1; path=/; max-age=31536000; SameSite=Lax; Secure';
 export const POST_DOWNLOAD_UPSELL_KEY = 'divinePlus.postDownloadUpsellLastShown';
 export const VIDEO_UPSELL_KEY = 'divinePlus.videoUpsellShown';
 export const DONATIONS_PROMPT_KEY = 'donations.promptLastShown';
+
+export const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog';
+export const NON_CONTENT_TAGS: ReadonlySet<string> = new Set([
+  'SCRIPT',
+  'STYLE',
+  'NOSCRIPT',
+  'TEMPLATE',
+]);
 
 export const SKIP_COUNTDOWN_RE = /skip\s+in\s*\d+\s*s/i;
 export const DOWNLOAD_COUNTDOWN_RE = /ready\s+to\s+download\s+in\s*\d+\s*seconds?/i;
@@ -36,6 +44,7 @@ export const POPUPS: readonly PopupSpec[] = [
     id: 'download-upsell',
     title: 'tired of waiting?',
     verify: ['get divine+', 'no waiting and no ads'],
+    fallbackButtonText: 'skip',
     hasCountdown: true,
   },
 ];

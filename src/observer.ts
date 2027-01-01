@@ -3,16 +3,25 @@ import {
   DOWNLOAD_COUNTDOWN_RE,
   HIDDEN_ATTR,
   MAX_RETRIES,
+  NON_CONTENT_TAGS,
   SKIP_COUNTDOWN_RE,
   TITLE_MAP,
   normalize,
 } from '@/const';
-import { findCloseButton, findModal, hasRelevantMutation, hideOverlay, isVisible } from '@/dom';
-import { injectHideStyle } from '@/suppression';
+import {
+  findCloseButton,
+  findModal,
+  hasRelevantMutation,
+  hideOverlay,
+  isVisible,
+  needsDeferredScan,
+} from '@/dom';
+import { applySuppressionFlags, injectHideStyle } from '@/suppression';
 import type { TimerAccelerator } from '@/timers';
 
 export function startPopupObserver(timers: TimerAccelerator): void {
   const lastClickedAt = new Map<string, number>();
+  const currentlyHidden = new Set<Element>();
   let rafScheduled = false;
   let retryTimer: ReturnType<typeof window.setTimeout> | null = null;
   let consecutiveRetries = 0;
@@ -28,13 +37,15 @@ export function startPopupObserver(timers: TimerAccelerator): void {
     let sawCountdown = false;
 
     while ((node = walker.nextNode())) {
+      const parentEl = node.parentElement;
+      if (!parentEl || NON_CONTENT_TAGS.has(parentEl.tagName)) continue;
+
       const text = normalize(node.nodeValue);
       if (!text) continue;
 
       if (!sawCountdown && text.includes('ready to download in')) {
-        const el = node.parentElement;
-        if (isVisible(el)) {
-          const containerText = `${el.textContent ?? ''} ${el.parentElement?.textContent ?? ''}`;
+        if (isVisible(parentEl)) {
+          const containerText = `${parentEl.textContent ?? ''} ${parentEl.parentElement?.textContent ?? ''}`;
           if (DOWNLOAD_COUNTDOWN_RE.test(containerText)) {
             sawCountdown = true;
           }
@@ -44,11 +55,10 @@ export function startPopupObserver(timers: TimerAccelerator): void {
       const popup = TITLE_MAP.get(text);
       if (!popup) continue;
 
-      const titleEl = node.parentElement;
-      if (!isVisible(titleEl)) continue;
+      if (!isVisible(parentEl)) continue;
 
       popupVisible = true;
-      const modal = findModal(titleEl, popup);
+      const modal = findModal(parentEl, popup);
       if (!modal) continue;
 
       // Hide synchronously before the browser paints Frame 0
@@ -69,11 +79,19 @@ export function startPopupObserver(timers: TimerAccelerator): void {
       }
     }
 
+    if (popupVisible) {
+      applySuppressionFlags();
+    }
+
     // Unhide any reused modal container that is no longer one of our target popups
-    for (const el of document.querySelectorAll(`[${HIDDEN_ATTR}="1"]`)) {
+    for (const el of currentlyHidden) {
       if (!activeHidden.has(el)) {
         el.removeAttribute(HIDDEN_ATTR);
+        currentlyHidden.delete(el);
       }
+    }
+    for (const el of activeHidden) {
+      currentlyHidden.add(el);
     }
 
     timers.setCountdownActive(sawCountdown);
@@ -111,10 +129,11 @@ export function startPopupObserver(timers: TimerAccelerator): void {
     }
 
     const observer = new MutationObserver((records) => {
-      consecutiveRetries = 0;
-      if (timers.isCountdownActive() || hasRelevantMutation(records)) {
+      if (timers.isCountdownActive() || currentlyHidden.size > 0 || hasRelevantMutation(records)) {
+        consecutiveRetries = 0;
         scan();
-      } else {
+      } else if (needsDeferredScan(records)) {
+        consecutiveRetries = 0;
         scheduleScan();
       }
     });
@@ -124,7 +143,7 @@ export function startPopupObserver(timers: TimerAccelerator): void {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['disabled', 'aria-disabled', 'class', 'style'],
+      attributeFilter: ['disabled', 'aria-disabled', 'class', 'style', 'data-state'],
     });
 
     scan();
