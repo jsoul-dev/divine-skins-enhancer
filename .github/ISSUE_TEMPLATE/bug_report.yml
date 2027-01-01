@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a bug, popup regression, or countdown issue in DivineSkins Enhancer
+labels: ['bug']
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Script Version
+      placeholder: e.g. 1.0.1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & Userscript Manager
+      placeholder: e.g. Chrome 135 + Violentmonkey 2.31
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Affected Page / Mod URL
+      placeholder: e.g. https://divineskins.gg/...
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug (which popup flashed/appeared, or whether a countdown/Turnstile check stalled) and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen instead.
+  - type: textarea
+    id: console
+    attributes:
+      label: Console logs / screenshots
+      description: Any relevant DevTools console warnings or screenshots.

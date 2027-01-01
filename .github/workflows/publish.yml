@@ -48,6 +48,10 @@ jobs:
           const tag = process.env.TAG;
           const repo = process.env.REPO;
           const ver = tag.replace(/^v/, '');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          if (pkg.version !== ver) {
+            throw new Error(`Tag ${tag} does not match package.json version (${pkg.version}).`);
+          }
           const lines = fs.readFileSync('CHANGELOG.md', 'utf8').split(/\r?\n/);
 
           const escapedVer = ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -161,7 +165,9 @@ jobs:
                 text-decoration: none;
                 font-weight: 600;
                 font-size: 15px;
+                transition: transform 0.12s ease, opacity 0.12s ease;
               }
+              a.btn:hover { transform: translateY(-1px); opacity: 0.94; }
               a.primary { background: #8b44e8; color: #ffffff; }
               a.secondary {
                 background: rgba(255, 255, 255, 0.06);
@@ -177,7 +183,8 @@ jobs:
                 border-top: 1px solid rgba(255, 255, 255, 0.1);
                 font-size: 13px;
               }
-              footer a { color: #9ec5ff; text-decoration: none; }
+              footer a { color: #f0c274; text-decoration: none; }
+              footer a:hover { text-decoration: underline; }
             </style>
           </head>
           <body>
