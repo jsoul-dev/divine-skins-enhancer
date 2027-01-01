@@ -12,15 +12,53 @@ test('isCountdownDelay accepts 100ms-15000ms delays only', () => {
   assert.equal(isCountdownDelay(Number.NaN), false);
 });
 
-test('isAppBundleStack matches /assets/ bundle callers and excludes Turnstile', () => {
+test('isAppBundleStack matches first-party /assets/ callers and excludes Turnstile, Sentry internals, and third-party scripts', () => {
   assert.equal(
     isAppBundleStack('Error\n at tick (https://divineskins.gg/assets/index-v2-abc.js:10:5)'),
     true,
   );
+  // Firefox/Safari stack format
+  assert.equal(
+    isAppBundleStack('tick@https://divineskins.gg/assets/DownloadModal-v2-xyz.js:10:5'),
+    true,
+  );
+  // App bundle wrapped by Sentry + inline userscript frame on page URL
+  assert.equal(
+    isAppBundleStack(
+      'Error\n at getStack (https://divineskins.gg/mods/lol:1:200)\n at r (https://divineskins.gg/assets/index-v2-r5KwgIFN.js:74:1)\n at tick (https://divineskins.gg/assets/CatalogRoute-v2-CC1NS989.js:12:4)',
+    ),
+    true,
+  );
+  // Turnstile wrapped by Sentry
   assert.equal(
     isAppBundleStack(
       'Error\n at fn (https://challenges.cloudflare.com/turnstile/v0/api.js:2:1)\n at r (https://divineskins.gg/assets/index-v2-abc.js:74:1)',
     ),
+    false,
+  );
+  // Third-party ad/analytics callers wrapped by Sentry in /assets/index-v2-*.js
+  assert.equal(
+    isAppBundleStack(
+      'Error\n at r (https://divineskins.gg/assets/index-v2-r5KwgIFN.js:74:1)\n at load (https://htlbid.com/v3/divineskins.gg/aditude-loader.js:1:200)',
+    ),
+    false,
+  );
+  assert.equal(
+    isAppBundleStack(
+      'Error\n at r (https://divineskins.gg/assets/index-v2-r5KwgIFN.js:74:1)\n at gtag (https://www.googletagmanager.com/gtag/js?id=G-53DQYT6V0B:1:1)',
+    ),
+    false,
+  );
+  // Sentry's own background outcome flusher
+  assert.equal(
+    isAppBundleStack(
+      'Error\n at sendEnvelope (https://divineskins.gg/assets/index-v2-r5KwgIFN.js:66:1)\n at _flushOutcomes (https://divineskins.gg/assets/index-v2-r5KwgIFN.js:67:1)',
+    ),
+    false,
+  );
+  // Inline page recovery script without any /assets/ frame
+  assert.equal(
+    isAppBundleStack('Error\n at recover (https://divineskins.gg/mods/lol:120:5)'),
     false,
   );
   assert.equal(isAppBundleStack('Error\n at thirdParty (https://example.com/ad.js:1:1)'), false);

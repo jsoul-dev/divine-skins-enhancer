@@ -36,12 +36,19 @@ interface TrackedTimeout {
 
 interface TrackedInterval {
   realId: ReturnType<typeof window.setTimeout>;
-  fn: (...args: unknown[]) => void;
-  args: unknown[];
+  scheduleNext: (ms: number) => void;
   delay: number;
   createdAt: number;
   acceleratedCycle: number;
   cleared: boolean;
+}
+
+const STACK_URL_RE = /https?:\/\/([a-z0-9.-]+)(?::\d+)?(\/[^\s)"']*)/gi;
+const SENTRY_INTERNAL_RE = /\b(_flushOutcomes|sendEnvelope)\b/;
+
+function isFirstPartyHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  return lower === 'divineskins.gg' || lower.endsWith('.divineskins.gg');
 }
 
 export function isCountdownDelay(delay: unknown): boolean {
@@ -54,7 +61,27 @@ export function isAppBundleStack(stack: string): boolean {
   if (stack.includes('challenges.cloudflare.com') || stack.includes('turnstile')) {
     return false;
   }
-  return stack.includes('/assets/');
+  if (SENTRY_INTERNAL_RE.test(stack)) {
+    return false;
+  }
+
+  let hasAppAsset = false;
+  STACK_URL_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = STACK_URL_RE.exec(stack)) !== null) {
+    const host = match[1];
+    const path = match[2];
+    // Reject any third-party caller even when Sentry in /assets/index-v2-*.js wraps setTimeout.
+    if (!isFirstPartyHost(host)) {
+      return false;
+    }
+    if (path.startsWith('/assets/')) {
+      hasAppAsset = true;
+    }
+  }
+
+  return hasAppAsset;
 }
 
 export function installTimerAccelerator(
@@ -139,8 +166,7 @@ export function installTimerAccelerator(
     const callback = fn as (...cbArgs: unknown[]) => void;
     const entry: TrackedInterval = {
       realId: 0 as unknown as ReturnType<typeof window.setTimeout>,
-      fn: callback,
-      args,
+      scheduleNext: () => {},
       delay: d,
       createdAt: now(),
       acceleratedCycle: countdownActive ? countdownCycle : 0,
@@ -161,6 +187,7 @@ export function installTimerAccelerator(
       }, ms);
     };
 
+    entry.scheduleNext = scheduleNext;
     trackedIntervals.set(id, entry);
     scheduleNext(countdownActive ? fastTickMs : d);
     return id;
@@ -196,17 +223,7 @@ export function installTimerAccelerator(
       ) {
         entry.acceleratedCycle = countdownCycle;
         origClearTimeout(entry.realId);
-        const loop = (): void => {
-          if (entry.cleared) return;
-          try {
-            entry.fn(...entry.args);
-          } finally {
-            if (!entry.cleared) {
-              entry.realId = origSetTimeout(loop, countdownActive ? fastTickMs : entry.delay);
-            }
-          }
-        };
-        entry.realId = origSetTimeout(loop, fastTickMs);
+        entry.scheduleNext(fastTickMs);
       }
     }
   }
