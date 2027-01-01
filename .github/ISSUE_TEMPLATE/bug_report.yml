@@ -1,12 +1,12 @@
 name: Bug Report
-description: Report a bug, popup regression, or countdown issue in DivineSkins Enhancer
+description: Report a bug, popup regression, or countdown issue in Divine Skins Enhancer
 labels: ['bug']
 body:
   - type: input
     id: version
     attributes:
       label: Script Version
-      placeholder: e.g. 1.0.1
+      placeholder: e.g. 1.1.0
     validations:
       required: true
   - type: input

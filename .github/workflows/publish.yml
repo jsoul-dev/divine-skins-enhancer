@@ -104,8 +104,8 @@ jobs:
           const injectHeaders = (src) =>
             src.replace(/(\r?\n\/\/ ==\/UserScript==)/, `\n${updateHeaders}$1`);
 
-          const userJs = fs.readFileSync('dist/divineskins-enhancer.user.js', 'utf8');
-          const metaJs = fs.readFileSync('dist/divineskins-enhancer.meta.js', 'utf8');
+          const userJs = fs.readFileSync('dist/divine-skins-enhancer.user.js', 'utf8');
+          const metaJs = fs.readFileSync('dist/divine-skins-enhancer.meta.js', 'utf8');
 
           fs.writeFileSync('dist/install.user.js', injectHeaders(userJs), 'utf8');
           fs.writeFileSync('dist/install.meta.js', injectHeaders(metaJs), 'utf8');
@@ -120,7 +120,7 @@ jobs:
           <head>
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <title>DivineSkins Enhancer v${pkg.version} — Install</title>
+            <title>Divine Skins Enhancer v${pkg.version} — Install</title>
             <link rel="icon" href="./favicon.ico" sizes="any" />
             <link rel="icon" href="./icon.svg" type="image/svg+xml" />
             <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -193,14 +193,14 @@ jobs:
           <body>
             <main>
               <span class="badge">v${pkg.version} · Auto-Updating</span>
-              <img class="brand-logo" src="./logo.svg" alt="DivineSkins Enhancer" />
+              <img class="brand-logo" src="./logo.svg" alt="Divine Skins Enhancer" />
               <p>${pkg.description}</p>
               <div class="actions">
                 <a class="btn primary" href="./install.user.js">
                   <span>Install Directly (GitHub Pages)</span>
                   <span class="hint">Auto-updates via .meta.js</span>
                 </a>
-                <a class="btn secondary" href="https://greasyfork.org/en/scripts/614192-divineskins-enhancer">
+                <a class="btn secondary" href="https://greasyfork.org/en/scripts/614192-divine-skins-enhancer">
                   <span>Install via Greasy Fork</span>
                   <span class="hint">Recommended · Webhook synced</span>
                 </a>
@@ -232,8 +232,8 @@ jobs:
           git fetch origin dist || true
           git checkout --orphan dist-tmp
           git rm -rf . > /dev/null 2>&1 || true
-          cp dist/divineskins-enhancer.user.js .
-          cp dist/divineskins-enhancer.meta.js .
+          cp dist/divine-skins-enhancer.user.js .
+          cp dist/divine-skins-enhancer.meta.js .
           cp dist/install.user.js .
           cp dist/install.meta.js .
           cp dist/index.html .
@@ -242,7 +242,7 @@ jobs:
           cp dist/favicon.ico .
           cp dist/apple-touch-icon.png .
           cp dist/.nojekyll .
-          git add divineskins-enhancer.user.js divineskins-enhancer.meta.js install.user.js install.meta.js index.html icon.svg logo.svg favicon.ico apple-touch-icon.png .nojekyll
+          git add divine-skins-enhancer.user.js divine-skins-enhancer.meta.js install.user.js install.meta.js index.html icon.svg logo.svg favicon.ico apple-touch-icon.png .nojekyll
           git commit -m "chore(dist): publish ${{ github.ref_name }}"
           git push origin HEAD:refs/heads/dist --force
 
@@ -252,9 +252,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
-            dist/divineskins-enhancer.user.js \
-            dist/divineskins-enhancer.meta.js \
-            --title "DivineSkins Enhancer ${GITHUB_REF_NAME}" \
+            dist/divine-skins-enhancer.user.js \
+            dist/divine-skins-enhancer.meta.js \
+            --title "Divine Skins Enhancer ${GITHUB_REF_NAME}" \
             --notes-file "${RUNNER_TEMP}/release-notes.md"
 
   deploy-pages:

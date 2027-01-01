@@ -30,7 +30,7 @@ jobs:
 
       - name: Verify Trusted Types CSP compliance (no innerHTML / outerHTML)
         run: |
-          if grep -En "innerHTML|outerHTML" dist/divineskins-enhancer.user.js; then
+          if grep -En "innerHTML|outerHTML" dist/divine-skins-enhancer.user.js; then
             echo "Error: innerHTML/outerHTML detected in built userscript!"
             exit 1
           fi

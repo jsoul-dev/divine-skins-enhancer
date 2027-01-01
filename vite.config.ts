@@ -38,14 +38,14 @@ export default defineConfig({
     monkey({
       entry: 'src/main.ts',
       userscript: {
-        name: 'DivineSkins Enhancer',
-        namespace: 'https://github.com/jsoul-dev/divineskins-enhancer',
+        name: 'Divine Skins Enhancer',
+        namespace: 'https://github.com/jsoul-dev/divine-skins-enhancer',
         icon: userscriptIcon,
         author: 'jsoul-dev',
         license: 'MIT',
         description: pkg.description,
-        homepageURL: 'https://github.com/jsoul-dev/divineskins-enhancer',
-        supportURL: 'https://github.com/jsoul-dev/divineskins-enhancer/issues',
+        homepageURL: 'https://github.com/jsoul-dev/divine-skins-enhancer',
+        supportURL: 'https://github.com/jsoul-dev/divine-skins-enhancer/issues',
         match: ['https://divineskins.gg/*', 'https://*.divineskins.gg/*'],
         'run-at': 'document-start',
         // Required so scoped setTimeout/setInterval wrappers run in the page's own JS context.
@@ -53,7 +53,7 @@ export default defineConfig({
         noframes: true,
       },
       build: {
-        fileName: 'divineskins-enhancer.user.js',
+        fileName: 'divine-skins-enhancer.user.js',
         metaFileName: true,
       },
     }),

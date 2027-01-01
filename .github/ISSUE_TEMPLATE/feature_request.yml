@@ -1,5 +1,5 @@
 name: Feature Request
-description: Suggest a new feature or enhancement for DivineSkins Enhancer
+description: Suggest a new feature or enhancement for Divine Skins Enhancer
 labels: ['enhancement']
 body:
   - type: textarea

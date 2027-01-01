@@ -1,13 +1,13 @@
-# Contributing to DivineSkins Enhancer
+# Contributing to Divine Skins Enhancer
 
-Thank you for your interest in contributing to **DivineSkins Enhancer**!
+Thank you for your interest in contributing to **Divine Skins Enhancer**!
 
 ## Development Setup
 
 1. Fork and clone the repository:
    ```bash
-   git clone https://github.com/jsoul-dev/divineskins-enhancer.git
-   cd divineskins-enhancer
+   git clone https://github.com/jsoul-dev/divine-skins-enhancer.git
+   cd divine-skins-enhancer
    npm install
    ```
 2. Start the Vite dev server with live userscript reload:
