@@ -1,7 +1,7 @@
 {
   "name": "divineskins-enhancer",
-  "version": "1.0.0",
-  "description": "Suppresses adblock and upsell popups with zero flash, fast-forwards download countdowns, and persists dismissal flags on divineskins.gg.",
+  "version": "1.0.1",
+  "description": "Zero-flash popup suppression and instant download countdowns for divineskins.gg.",
   "author": "jsoul-dev",
   "license": "MIT",
   "repository": {
