@@ -112,6 +112,8 @@ jobs:
           fs.writeFileSync('dist/.nojekyll', '', 'utf8');
           fs.copyFileSync('brand/icon.svg', 'dist/icon.svg');
           fs.copyFileSync('brand/logo-dark.svg', 'dist/logo.svg');
+          fs.copyFileSync('brand/web-icons/favicon.ico', 'dist/favicon.ico');
+          fs.copyFileSync('brand/web-icons/apple-touch-icon.png', 'dist/apple-touch-icon.png');
 
           const html = `<!doctype html>
           <html lang="en">
@@ -119,7 +121,9 @@ jobs:
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <title>DivineSkins Enhancer v${pkg.version} — Install</title>
+            <link rel="icon" href="./favicon.ico" sizes="any" />
             <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+            <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
             <meta name="theme-color" content="#161320" />
             <style>
               :root { color-scheme: dark; }
@@ -235,8 +239,10 @@ jobs:
           cp dist/index.html .
           cp dist/icon.svg .
           cp dist/logo.svg .
+          cp dist/favicon.ico .
+          cp dist/apple-touch-icon.png .
           cp dist/.nojekyll .
-          git add divineskins-enhancer.user.js divineskins-enhancer.meta.js install.user.js install.meta.js index.html icon.svg logo.svg .nojekyll
+          git add divineskins-enhancer.user.js divineskins-enhancer.meta.js install.user.js install.meta.js index.html icon.svg logo.svg favicon.ico apple-touch-icon.png .nojekyll
           git commit -m "chore(dist): publish ${{ github.ref_name }}"
           git push origin HEAD:refs/heads/dist --force
 
