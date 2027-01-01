@@ -3,6 +3,7 @@ import {
   COLLAPSED_ATTR,
   DONATIONS_PROMPT_KEY,
   HIDDEN_ATTR,
+  HOUSE_AD_SELECTOR,
   LEGACY_CACHE_KEY,
   NO_ANCHOR_AD_ATTR,
   POST_DOWNLOAD_UPSELL_KEY,
@@ -60,7 +61,8 @@ export function injectHideStyle(doc: Document = document): void {
       transition: none !important;
       animation: none !important;
     }
-    [${COLLAPSED_ATTR}="1"] {
+    [${COLLAPSED_ATTR}="1"],
+    ${HOUSE_AD_SELECTOR} {
       display: none !important;
     }
     html[${NO_ANCHOR_AD_ATTR}="1"] {

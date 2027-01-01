@@ -99,6 +99,15 @@ test('hasRelevantMutation ignores unrelated added nodes and catches mutations in
     ]),
     true,
   );
+
+  const houseAdWrapper = makeEl('DIV', {
+    textContent: 'Support Divine',
+    containsSelectors: ['a[data-house]'],
+  });
+  assert.equal(
+    hasRelevantMutation([makeRecord({ addedNodes: [houseAdWrapper] as unknown as NodeList })]),
+    true,
+  );
 });
 
 test('needsDeferredScan skips idle class/style mutations outside dialogs', () => {

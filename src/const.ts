@@ -25,11 +25,16 @@ export const VIDEO_UPSELL_KEY = 'divinePlus.videoUpsellShown';
 export const DONATIONS_PROMPT_KEY = 'donations.promptLastShown';
 
 export const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog';
+export const HOUSE_AD_SELECTOR = 'a[data-house], a[href*="src=house_ad"]';
+export const AD_CONTAINER_SELECTOR = '.aditude-ad-container, [id^="pb-slot-"]';
+export const AD_RAIL_MARKER_SELECTOR = `${AD_CONTAINER_SELECTOR}, ${HOUSE_AD_SELECTOR}`;
 export const ANCHOR_AD_SELECTOR = [
   'iframe[id^="google_ads_iframe"]',
   'iframe[src*="doubleclick.net"]',
   'iframe[src*="googlesyndication.com"]',
   'iframe[title*="Advertisement" i]',
+  '.aditude-ad-container iframe',
+  '[id^="pb-slot-"] iframe',
   '[id*="htlad" i] iframe',
   '[class*="htlad" i] iframe',
   '[class*="anchor-ad" i] iframe',

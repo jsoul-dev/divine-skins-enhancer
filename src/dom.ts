@@ -1,9 +1,14 @@
 import type { InlinePromoSpec, PopupSpec } from '@/const';
 import {
+  AD_CONTAINER_SELECTOR,
+  AD_RAIL_MARKER_SELECTOR,
   ANCHOR_AD_SELECTOR,
   CLOSE_TEXTS,
+  COLLAPSED_ATTR,
   DIALOG_SELECTOR,
   HIDDEN_ATTR,
+  HOUSE_AD_SELECTOR,
+  NON_CONTENT_TAGS,
   QUICK_MATCH_RE,
   SKIP_COUNTDOWN_RE,
   normalize,
@@ -196,6 +201,47 @@ export function findInlinePromoContainer(
   return target;
 }
 
+export function findEmptyAdRails(doc: Document = document): HTMLElement[] {
+  const emptyRails: HTMLElement[] = [];
+  const adExcludedSelector = `${AD_CONTAINER_SELECTOR}, ${HOUSE_AD_SELECTOR}, [${COLLAPSED_ATTR}="1"]`;
+
+  for (const aside of doc.querySelectorAll('aside')) {
+    if (!(aside instanceof HTMLElement)) continue;
+    if (!aside.querySelector(AD_RAIL_MARKER_SELECTOR)) continue;
+    if (aside.querySelector('main, nav, header, footer, input, form, video, canvas')) continue;
+
+    // Keep the rail visible if a real ad iframe or non-empty ad container rendered
+    const hasLiveAdIframe = Array.from(aside.querySelectorAll('iframe')).some(isVisible);
+    if (hasLiveAdIframe) continue;
+
+    const hasLiveAdContainer = Array.from(aside.querySelectorAll(AD_CONTAINER_SELECTOR)).some(
+      (container) => isVisible(container) && container.getBoundingClientRect().height >= 30,
+    );
+    if (hasLiveAdContainer) continue;
+
+    // Only collapse the <aside> when it contains no real non-ad text outside ad/house-ad wrappers
+    const walker = doc.createTreeWalker(aside, NodeFilter.SHOW_TEXT);
+    let hasRealContent = false;
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const parentEl = node.parentElement;
+      if (!parentEl || NON_CONTENT_TAGS.has(parentEl.tagName)) continue;
+      if (!(node.nodeValue ?? '').trim()) continue;
+      const excluded = parentEl.closest(adExcludedSelector);
+      if (!excluded || excluded === aside) {
+        hasRealContent = true;
+        break;
+      }
+    }
+
+    if (!hasRealContent) {
+      emptyRails.push(aside);
+    }
+  }
+
+  return emptyRails;
+}
+
 export function hasVisibleAnchorAd(doc: Document = document, win: Window = window): boolean {
   const candidates = doc.querySelectorAll(ANCHOR_AD_SELECTOR);
   if (!candidates.length) return false;
@@ -250,6 +296,14 @@ export function hasRelevantMutation(records: readonly MutationRecord[]): boolean
         if (
           (added.nodeType === 1 || added.nodeType === 3) &&
           QUICK_MATCH_RE.test(added.textContent ?? '')
+        ) {
+          return true;
+        }
+        if (
+          isElementLike(added) &&
+          typeof added.querySelector === 'function' &&
+          (added.matches?.(AD_RAIL_MARKER_SELECTOR) ||
+            Boolean(added.querySelector(HOUSE_AD_SELECTOR)))
         ) {
           return true;
         }

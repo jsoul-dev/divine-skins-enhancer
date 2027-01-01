@@ -13,6 +13,7 @@ import {
 } from '@/const';
 import {
   findCloseButton,
+  findEmptyAdRails,
   findInlinePromoContainer,
   findModal,
   hasRelevantMutation,
@@ -105,6 +106,13 @@ export function startPopupObserver(timers: TimerAccelerator): void {
 
     if (popupVisible) {
       applySuppressionFlags();
+    }
+
+    if (allowInlinePromos) {
+      for (const rail of findEmptyAdRails()) {
+        rail.setAttribute(COLLAPSED_ATTR, '1');
+        activeCollapsed.add(rail);
+      }
     }
 
     // Unhide any reused modal container that is no longer one of our target popups
