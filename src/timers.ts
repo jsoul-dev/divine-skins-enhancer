@@ -45,6 +45,7 @@ interface TrackedInterval {
 
 const STACK_URL_RE = /https?:\/\/([a-z0-9.-]+)(?::\d+)?(\/[^\s)"']*)/gi;
 const SENTRY_INTERNAL_RE = /\b(_flushOutcomes|sendEnvelope)\b/;
+const EXTENSION_FRAME_RE = /(?:chrome|moz|safari-web)-extension:\/\/|extension:\/\/|\.user\.js\b/i;
 
 function isFirstPartyHost(host: string): boolean {
   const lower = host.toLowerCase();
@@ -81,7 +82,21 @@ export function isAppBundleStack(stack: string): boolean {
     }
   }
 
-  return hasAppAsset;
+  if (!hasAppAsset) return false;
+
+  // Reject sibling userscripts / browser extensions calling setTimeout through Sentry's wrapper.
+  // Our own wrapper frames appear above the first /assets/ frame, while sibling callers appear below it.
+  const lines = stack.split('\n');
+  const firstAssetLine = lines.findIndex((line) => line.includes('/assets/'));
+  if (firstAssetLine !== -1) {
+    for (let i = firstAssetLine + 1; i < lines.length; i++) {
+      if (EXTENSION_FRAME_RE.test(lines[i])) {
+        return false;
+      }
+    }
+  }
+
+  return true;
 }
 
 export function installTimerAccelerator(

@@ -56,6 +56,20 @@ test('isAppBundleStack matches first-party /assets/ callers and excludes Turnsti
     ),
     false,
   );
+  // Our own extension frame above /assets/ is allowed for first-party app callers
+  assert.equal(
+    isAppBundleStack(
+      'Error\n at host.setTimeout (chrome-extension://abc/divine-skins-enhancer.user.js:99:1)\n at r (https://divineskins.gg/assets/index-v2-r5KwgIFN.js:74:1)\n at tick (https://divineskins.gg/assets/DownloadModal-v2-xyz.js:12:4)',
+    ),
+    true,
+  );
+  // Sibling userscript/extension (e.g. video-enhancer) calling setTimeout through Sentry is excluded
+  assert.equal(
+    isAppBundleStack(
+      'Error\n at host.setTimeout (chrome-extension://abc/divine-skins-enhancer.user.js:99:1)\n at r (https://divineskins.gg/assets/index-v2-r5KwgIFN.js:74:1)\n at pollVideo (chrome-extension://abc/video-enhancer.user.js:42:5)',
+    ),
+    false,
+  );
   // Inline page recovery script without any /assets/ frame
   assert.equal(
     isAppBundleStack('Error\n at recover (https://divineskins.gg/mods/lol:120:5)'),
