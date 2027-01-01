@@ -1,4 +1,4 @@
-# DivineSkins Enhancer — Brand Guidelines
+# Divine Skins Enhancer — Brand Guidelines
 
 The **Spark Forward** mark pairs `divineskins.gg`'s 4-point celestial star and swept wing contours with twin fast-forward chevrons (`>>`), representing zero-flash popup suppression and instant download countdowns.
 
