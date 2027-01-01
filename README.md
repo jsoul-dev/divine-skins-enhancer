@@ -25,8 +25,7 @@
 
 ### Alternative Install Mirrors (all auto-update)
 - **[GitHub Pages (Direct Install)](https://jsoul-dev.github.io/divineskins-enhancer/)** — 1-click install directly from `install.user.js` with lightweight `.meta.js` automatic updates (no third-party site needed).
-- **[GitHub Releases](https://github.com/jsoul-dev/divineskins-enhancer/releases)** — versioned release archives and changelog-driven release notes.
-- **[Changelog](https://github.com/jsoul-dev/divineskins-enhancer/blob/main/CHANGELOG.md)** — full release history in Keep a Changelog format.
+- **[GitHub Releases](https://github.com/jsoul-dev/divineskins-enhancer/releases)** — versioned release archives and changelogs.
 
 ---
 
@@ -93,17 +92,6 @@ npm run build
 npm run typecheck
 npm run format
 ```
-
-### Releases
-
-Pushing a SemVer tag (`vX.Y.Z`) runs [publish.yml](https://github.com/jsoul-dev/divineskins-enhancer/blob/main/.github/workflows/publish.yml), which verifies unit tests and the production build, extracts the matching `## [X.Y.Z]` section from [CHANGELOG.md](https://github.com/jsoul-dev/divineskins-enhancer/blob/main/CHANGELOG.md), publishes the updated bundle to `dist` and GitHub Pages, and creates a GitHub Release with attached `.user.js` and `.meta.js` artifacts.
-
----
-
-## More Projects
-
-- **[Messenger Enhancer](https://github.com/jsoul-dev/messenger-enhancer)** — A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).
-- **[nHentai Page Badges](https://github.com/jsoul-dev/nhentai-page-badges)** — Clean page-count badges (`123P`) for nHentai gallery cards — passive, hydration-safe, and rate-limit aware.
 
 ---
 
