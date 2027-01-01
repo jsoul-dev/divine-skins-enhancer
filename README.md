@@ -5,7 +5,7 @@
   <p><strong>Zero-flash popup suppression and instant download countdowns for <a href="https://divineskins.gg/">divineskins.gg</a>.</strong></p>
 
   <p>
-    <a href="https://greasyfork.org/en/scripts/614192-divineskins-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0-e11d48?style=flat-square" /></a>
+    <a href="https://greasyfork.org/en/scripts/614192-divineskins-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0-8b44e8?style=flat-square" /></a>
     <a href="https://greasyfork.org/en/scripts/614192-divineskins-enhancer"><img alt="Greasy Fork" src="https://img.shields.io/badge/Greasy%20Fork-recommended-670000?style=flat-square" /></a>
     <a href="https://jsoul-dev.github.io/divineskins-enhancer/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-direct%20install-2563eb?style=flat-square" /></a>
     <a href="https://github.com/jsoul-dev/divineskins-enhancer/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" /></a>

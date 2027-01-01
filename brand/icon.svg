@@ -1,15 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1b1824"/>
-      <stop offset="100%" stop-color="#110f17"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#e11d48"/>
-      <stop offset="100%" stop-color="#be123c"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.5"/>
-  <path d="M36 12L18 35h13l-3 17 18-23H33l3-17z" fill="url(#accent)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">DivineSkins Enhancer</title>
+  <rect width="256" height="256" rx="56" fill="#3B265C"/>
+  <rect x="4" y="4" width="248" height="248" rx="52" fill="#161320"/>
+  <g id="symbol">
+    <path fill="#F0C274" d="M80 82.4 Q92.2 115.8 118 128 Q92.2 140.2 80 173.6 Q67.8 140.2 42 128 Q67.8 115.8 80 82.4 Z"/>
+    <path fill="#8B44E8" d="M66.4 58 C87.7 58 102.9 62.6 115 74.8 L168.2 128 L115 181.2 C102.9 193.4 87.7 198 66.4 198 L136.3 128 Z"/>
+    <path fill="#F0C274" d="M112 58 C133.3 58 148.5 62.6 160.6 74.8 L213.8 128 L160.6 181.2 C148.5 193.4 133.3 198 112 198 L181.9 128 Z"/>
+  </g>
 </svg>

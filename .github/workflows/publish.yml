@@ -115,7 +115,7 @@ jobs:
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <title>DivineSkins Enhancer v${pkg.version} — Install</title>
             <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-            <meta name="theme-color" content="#110f17" />
+            <meta name="theme-color" content="#161320" />
             <style>
               :root { color-scheme: dark; }
               * { box-sizing: border-box; }
@@ -141,8 +141,8 @@ jobs:
                 display: inline-block;
                 padding: 4px 10px;
                 border-radius: 999px;
-                background: rgba(225, 29, 72, 0.16);
-                color: #fb7185;
+                background: rgba(139, 68, 232, 0.18);
+                color: #f0c274;
                 font-size: 12px;
                 font-weight: 600;
                 margin-bottom: 14px;
@@ -162,7 +162,7 @@ jobs:
                 font-weight: 600;
                 font-size: 15px;
               }
-              a.primary { background: #e11d48; color: #ffffff; }
+              a.primary { background: #8b44e8; color: #ffffff; }
               a.secondary {
                 background: rgba(255, 255, 255, 0.06);
                 color: #f4f4f6;
