@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { installTimerAccelerator, isAppBundleStack, isCountdownDelay } from '@/timers';
+
+test('isCountdownDelay accepts 100ms-15000ms delays only', () => {
+  assert.equal(isCountdownDelay(100), true);
+  assert.equal(isCountdownDelay(1000), true);
+  assert.equal(isCountdownDelay(10000), true);
+  assert.equal(isCountdownDelay(15000), true);
+  assert.equal(isCountdownDelay(50), false);
+  assert.equal(isCountdownDelay(30000), false);
+  assert.equal(isCountdownDelay(Number.NaN), false);
+});
+
+test('isAppBundleStack matches /assets/ bundle callers and excludes Turnstile', () => {
+  assert.equal(
+    isAppBundleStack('Error\n at tick (https://divineskins.gg/assets/index-v2-abc.js:10:5)'),
+    true,
+  );
+  assert.equal(
+    isAppBundleStack(
+      'Error\n at fn (https://challenges.cloudflare.com/turnstile/v0/api.js:2:1)\n at r (https://divineskins.gg/assets/index-v2-abc.js:74:1)',
+    ),
+    false,
+  );
+  assert.equal(isAppBundleStack('Error\n at thirdParty (https://example.com/ad.js:1:1)'), false);
+});
+
+test('installTimerAccelerator fast-forwards recent /assets/ intervals when countdown activates', async () => {
+  const scheduled: Array<{ fn: () => void; delay: number; cleared: boolean; id: number }> = [];
+  let nextId = 1;
+
+  const host = {
+    setTimeout(fn: TimerHandler, delay?: number) {
+      const id = nextId++;
+      scheduled.push({ fn: fn as () => void, delay: Number(delay ?? 0), cleared: false, id });
+      return id as unknown as ReturnType<typeof window.setTimeout>;
+    },
+    clearTimeout(id?: ReturnType<typeof window.setTimeout>) {
+      const found = scheduled.find((item) => item.id === (id as unknown as number));
+      if (found) found.cleared = true;
+    },
+    setInterval(fn: TimerHandler, delay?: number) {
+      return host.setTimeout(fn, delay);
+    },
+    clearInterval(id?: ReturnType<typeof window.setInterval>) {
+      host.clearTimeout(id as unknown as ReturnType<typeof window.setTimeout>);
+    },
+  } as unknown as typeof window;
+
+  let currentStack = 'Error\n at countdown (https://divineskins.gg/assets/Download-123.js:1:1)';
+  const accelerator = installTimerAccelerator(host, {
+    getStack: () => currentStack,
+    now: () => 1000,
+    fastTickMs: 4,
+  });
+
+  // 1. App timer created just before modal detection uses normal 1000ms delay initially
+  let ticks = 0;
+  const intervalId = host.setInterval(() => {
+    ticks += 1;
+  }, 1000);
+  assert.equal(scheduled.at(-1)?.delay, 1000);
+
+  // 2. Activating countdown cancels the 1000ms wait and reschedules at 4ms
+  accelerator.setCountdownActive(true);
+  assert.equal(scheduled[0].cleared, true);
+  assert.equal(scheduled.at(-1)?.delay, 4);
+
+  // Running the accelerated tick increments counter and schedules another 4ms tick
+  scheduled.at(-1)!.fn();
+  assert.equal(ticks, 1);
+  assert.equal(scheduled.at(-1)?.delay, 4);
+
+  // 3. Deactivating countdown restores normal 1000ms cadence
+  accelerator.setCountdownActive(false);
+  scheduled.at(-1)!.fn();
+  assert.equal(ticks, 2);
+  assert.equal(scheduled.at(-1)?.delay, 1000);
+
+  host.clearInterval(intervalId);
+  assert.equal(scheduled.at(-1)?.cleared, true);
+
+  // 4. Cloudflare Turnstile callers bypass acceleration completely
+  currentStack = 'Error\n at fn (https://challenges.cloudflare.com/turnstile/v0/api.js:2:1)';
+  accelerator.setCountdownActive(true);
+  host.setTimeout(() => {}, 1000);
+  assert.equal(scheduled.at(-1)?.delay, 1000);
+});

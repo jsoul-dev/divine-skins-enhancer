@@ -1,0 +1,39 @@
+{
+  "name": "divineskins-enhancer",
+  "version": "1.0.0",
+  "description": "Suppresses adblock and upsell popups with zero flash, fast-forwards download countdowns, and persists dismissal flags on divineskins.gg.",
+  "author": "jsoul-dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jsoul-dev/divineskins-enhancer.git"
+  },
+  "homepage": "https://github.com/jsoul-dev/divineskins-enhancer#readme",
+  "bugs": {
+    "url": "https://github.com/jsoul-dev/divineskins-enhancer/issues"
+  },
+  "keywords": [
+    "userscript",
+    "violentmonkey",
+    "tampermonkey",
+    "divineskins",
+    "greasyfork"
+  ],
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b --noEmit && vite build",
+    "typecheck": "tsc -b --noEmit",
+    "preview": "vite preview",
+    "test": "node --import ./tests/register-alias.mjs --test tests/*.test.ts",
+    "format": "prettier --write src/ tests/"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prettier": "^3.9.0",
+    "typescript": "^6.0.0",
+    "vite": "^8.4.5",
+    "vite-plugin-monkey": "^8.1.1"
+  }
+}
