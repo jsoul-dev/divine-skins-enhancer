@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DIALOG_SELECTOR, HIDDEN_ATTR } from '@/const';
-import { hasRelevantMutation, needsDeferredScan } from '@/dom';
+import { DIALOG_SELECTOR, HIDDEN_ATTR, INLINE_PROMO_MAP } from '@/const';
+import { findInlinePromoContainer, hasRelevantMutation, needsDeferredScan } from '@/dom';
 
 interface FakeElement {
   nodeType: number;
@@ -12,6 +12,7 @@ interface FakeElement {
   attrs: Record<string, string>;
   getAttribute(name: string): string | null;
   closest(selector: string): FakeElement | null;
+  querySelector(selector: string): FakeElement | null;
 }
 
 function makeEl(
@@ -22,10 +23,12 @@ function makeEl(
     attrs?: Record<string, string>;
     parentElement?: FakeElement | null;
     matchesSelectors?: string[];
+    containsSelectors?: string[];
   } = {},
 ): FakeElement {
   const attrs = options.attrs ?? {};
   const matchesSelectors = options.matchesSelectors ?? [];
+  const containsSelectors = options.containsSelectors ?? [];
   const el: FakeElement = {
     nodeType: 1,
     tagName,
@@ -39,6 +42,10 @@ function makeEl(
     closest(selector: string) {
       if (matchesSelectors.includes(selector)) return el;
       return el.parentElement ? el.parentElement.closest(selector) : null;
+    },
+    querySelector(selector: string) {
+      const tokens = selector.split(',').map((s) => s.trim());
+      return tokens.some((t) => containsSelectors.includes(t)) ? el : null;
     },
   };
   return el;
@@ -141,5 +148,58 @@ test('needsDeferredScan triggers on Radix data-state="open" and dialog attribute
       }),
     ]),
     true,
+  );
+});
+
+test('findInlinePromoContainer collapses dedicated aside rail wrapper without touching layout shell', () => {
+  const promo = INLINE_PROMO_MAP.get('help keep divine running')!;
+  const promoText =
+    'Help keep Divine running Run by a few people as a hobby. Donations help pay the server bill. Support Divine';
+
+  const html = makeEl('HTML');
+  const body = makeEl('BODY', { parentElement: html });
+  const layout = makeEl('DIV', {
+    textContent: `Browse Mods Search mods ${promoText}`,
+    containsSelectors: ['main', 'input'],
+    parentElement: body,
+  });
+  const aside = makeEl('ASIDE', {
+    textContent: promoText,
+    parentElement: layout,
+  });
+  const card = makeEl('DIV', {
+    textContent: promoText,
+    parentElement: aside,
+  });
+  const heading = makeEl('H3', {
+    textContent: 'Help keep Divine running',
+    parentElement: card,
+  });
+
+  const target = findInlinePromoContainer(heading as unknown as HTMLElement, promo, {
+    body: body as unknown as HTMLElement,
+    documentElement: html as unknown as HTMLElement,
+  });
+  assert.equal(target, aside);
+
+  // A mod card inside <main> with the same title is never matched and never walks into the page shell
+  const main = makeEl('MAIN', {
+    textContent: 'Help keep Divine running @Creator 1.5K 137',
+    parentElement: layout,
+  });
+  const modCard = makeEl('DIV', {
+    textContent: 'Help keep Divine running @Creator 1.5K 137',
+    parentElement: main,
+  });
+  const modHeading = makeEl('H3', {
+    textContent: 'Help keep Divine running',
+    parentElement: modCard,
+  });
+  assert.equal(
+    findInlinePromoContainer(modHeading as unknown as HTMLElement, promo, {
+      body: body as unknown as HTMLElement,
+      documentElement: html as unknown as HTMLElement,
+    }),
+    null,
   );
 });

@@ -6,7 +6,16 @@ export interface PopupSpec {
   readonly hasCountdown?: boolean;
 }
 
+export interface InlinePromoSpec {
+  readonly id: string;
+  readonly title: string;
+  readonly bodyPhrases: readonly string[];
+  readonly ctaPhrase: string;
+}
+
 export const HIDDEN_ATTR = 'data-ds-hidden';
+export const COLLAPSED_ATTR = 'data-ds-collapsed';
+export const NO_ANCHOR_AD_ATTR = 'data-ds-no-anchor-ad';
 export const STYLE_ELEMENT_ID = 'ds-enhancer-style';
 export const LEGACY_CACHE_KEY = '__ds_popup_suppression_v1';
 
@@ -16,17 +25,40 @@ export const VIDEO_UPSELL_KEY = 'divinePlus.videoUpsellShown';
 export const DONATIONS_PROMPT_KEY = 'donations.promptLastShown';
 
 export const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog';
+export const ANCHOR_AD_SELECTOR = [
+  'iframe[id^="google_ads_iframe"]',
+  'iframe[src*="doubleclick.net"]',
+  'iframe[src*="googlesyndication.com"]',
+  'iframe[title*="Advertisement" i]',
+  '[id*="htlad" i] iframe',
+  '[class*="htlad" i] iframe',
+  '[class*="anchor-ad" i] iframe',
+].join(', ');
 export const NON_CONTENT_TAGS: ReadonlySet<string> = new Set([
   'SCRIPT',
   'STYLE',
   'NOSCRIPT',
   'TEMPLATE',
 ]);
+export const SUPPORT_PAGE_RE = /^\/(support|donate|donations|divine-plus|pricing)(?:\/|$)/i;
+
+export const INLINE_PROMOS: readonly InlinePromoSpec[] = [
+  {
+    id: 'sidebar-donation-card',
+    title: 'help keep divine running',
+    bodyPhrases: ['donations help pay the server bill', 'run by a few people as a hobby'],
+    ctaPhrase: 'support divine',
+  },
+];
+
+export const INLINE_PROMO_MAP: ReadonlyMap<string, InlinePromoSpec> = new Map(
+  INLINE_PROMOS.map((p) => [p.title, p]),
+);
 
 export const SKIP_COUNTDOWN_RE = /skip\s+in\s*\d+\s*s/i;
 export const DOWNLOAD_COUNTDOWN_RE = /ready\s+to\s+download\s+in\s*\d+\s*seconds?/i;
 export const QUICK_MATCH_RE =
-  /tired of waiting\?|one small ask|keep blocking ads\?|ready to download in|skip\s+in\s*\d+\s*s/i;
+  /tired of waiting\?|one small ask|keep blocking ads\?|help keep divine running|ready to download in|skip\s+in\s*\d+\s*s/i;
 
 export const POPUPS: readonly PopupSpec[] = [
   {

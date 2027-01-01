@@ -3,8 +3,10 @@ import test from 'node:test';
 import {
   ADBLOCK_COOKIE,
   DOWNLOAD_COUNTDOWN_RE,
+  INLINE_PROMO_MAP,
   QUICK_MATCH_RE,
   SKIP_COUNTDOWN_RE,
+  SUPPORT_PAGE_RE,
   TITLE_MAP,
   normalize,
 } from '@/const';
@@ -44,11 +46,20 @@ test('DOWNLOAD_COUNTDOWN_RE matches singular and plural seconds', () => {
   assert.equal(DOWNLOAD_COUNTDOWN_RE.test('Download files'), false);
 });
 
-test('QUICK_MATCH_RE triggers on all relevant popup and countdown text', () => {
+test('QUICK_MATCH_RE triggers on all relevant popup, promo, and countdown text', () => {
   assert.equal(QUICK_MATCH_RE.test('Tired of waiting?'), true);
   assert.equal(QUICK_MATCH_RE.test('One small ask'), true);
   assert.equal(QUICK_MATCH_RE.test('Keep blocking ads?'), true);
+  assert.equal(QUICK_MATCH_RE.test('Help keep Divine running'), true);
   assert.equal(QUICK_MATCH_RE.test('Skip in 2s'), true);
   assert.equal(QUICK_MATCH_RE.test('Mod is ready to download in 9 seconds.'), true);
   assert.equal(QUICK_MATCH_RE.test('Latest League of Legends skins'), false);
+});
+
+test('INLINE_PROMO_MAP and SUPPORT_PAGE_RE match sidebar donation card safely', () => {
+  assert.equal(INLINE_PROMO_MAP.get('help keep divine running')?.id, 'sidebar-donation-card');
+  assert.equal(SUPPORT_PAGE_RE.test('/support'), true);
+  assert.equal(SUPPORT_PAGE_RE.test('/donate/thanks'), true);
+  assert.equal(SUPPORT_PAGE_RE.test('/divine-plus'), true);
+  assert.equal(SUPPORT_PAGE_RE.test('/mods/lol'), false);
 });

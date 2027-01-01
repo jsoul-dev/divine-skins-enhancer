@@ -1,8 +1,10 @@
 import {
   ADBLOCK_COOKIE,
+  COLLAPSED_ATTR,
   DONATIONS_PROMPT_KEY,
   HIDDEN_ATTR,
   LEGACY_CACHE_KEY,
+  NO_ANCHOR_AD_ATTR,
   POST_DOWNLOAD_UPSELL_KEY,
   STYLE_ELEMENT_ID,
   VIDEO_UPSELL_KEY,
@@ -58,8 +60,26 @@ export function injectHideStyle(doc: Document = document): void {
       transition: none !important;
       animation: none !important;
     }
+    [${COLLAPSED_ATTR}="1"] {
+      display: none !important;
+    }
+    html[${NO_ANCHOR_AD_ATTR}="1"] {
+      --anchor-ad-height: 0px !important;
+    }
   `;
   root.appendChild(style);
+}
+
+export function setNoAnchorAdState(collapsed: boolean, doc: Document = document): void {
+  const html = doc.documentElement;
+  if (!html) return;
+  if (collapsed) {
+    if (html.getAttribute(NO_ANCHOR_AD_ATTR) !== '1') {
+      html.setAttribute(NO_ANCHOR_AD_ATTR, '1');
+    }
+  } else if (html.hasAttribute(NO_ANCHOR_AD_ATTR)) {
+    html.removeAttribute(NO_ANCHOR_AD_ATTR);
+  }
 }
 
 function getLocalStorageSafe(): StorageLike | null {

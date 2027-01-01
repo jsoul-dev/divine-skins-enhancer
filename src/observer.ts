@@ -1,27 +1,33 @@
 import {
   CLICK_COOLDOWN_MS,
+  COLLAPSED_ATTR,
   DOWNLOAD_COUNTDOWN_RE,
   HIDDEN_ATTR,
+  INLINE_PROMO_MAP,
   MAX_RETRIES,
   NON_CONTENT_TAGS,
   SKIP_COUNTDOWN_RE,
+  SUPPORT_PAGE_RE,
   TITLE_MAP,
   normalize,
 } from '@/const';
 import {
   findCloseButton,
+  findInlinePromoContainer,
   findModal,
   hasRelevantMutation,
+  hasVisibleAnchorAd,
   hideOverlay,
   isVisible,
   needsDeferredScan,
 } from '@/dom';
-import { applySuppressionFlags, injectHideStyle } from '@/suppression';
+import { applySuppressionFlags, injectHideStyle, setNoAnchorAdState } from '@/suppression';
 import type { TimerAccelerator } from '@/timers';
 
 export function startPopupObserver(timers: TimerAccelerator): void {
   const lastClickedAt = new Map<string, number>();
   const currentlyHidden = new Set<Element>();
+  const currentlyCollapsed = new Set<Element>();
   let rafScheduled = false;
   let retryTimer: ReturnType<typeof window.setTimeout> | null = null;
   let consecutiveRetries = 0;
@@ -29,9 +35,12 @@ export function startPopupObserver(timers: TimerAccelerator): void {
   function scan(): void {
     if (!document.body) return;
     injectHideStyle();
+    setNoAnchorAdState(!hasVisibleAnchorAd());
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const activeHidden = new Set<Element>();
+    const activeCollapsed = new Set<Element>();
+    const allowInlinePromos = !SUPPORT_PAGE_RE.test(window.location.pathname);
     let node: Node | null;
     let popupVisible = false;
     let sawCountdown = false;
@@ -48,6 +57,21 @@ export function startPopupObserver(timers: TimerAccelerator): void {
           const containerText = `${parentEl.textContent ?? ''} ${parentEl.parentElement?.textContent ?? ''}`;
           if (DOWNLOAD_COUNTDOWN_RE.test(containerText)) {
             sawCountdown = true;
+          }
+        }
+      }
+
+      if (allowInlinePromos) {
+        const promo = INLINE_PROMO_MAP.get(text);
+        if (
+          promo &&
+          (Boolean(parentEl.closest(`[${COLLAPSED_ATTR}="1"]`)) || isVisible(parentEl))
+        ) {
+          const container = findInlinePromoContainer(parentEl, promo);
+          if (container) {
+            container.setAttribute(COLLAPSED_ATTR, '1');
+            activeCollapsed.add(container);
+            continue;
           }
         }
       }
@@ -92,6 +116,17 @@ export function startPopupObserver(timers: TimerAccelerator): void {
     }
     for (const el of activeHidden) {
       currentlyHidden.add(el);
+    }
+
+    // Uncollapse any reused container that is no longer an inline promo card
+    for (const el of currentlyCollapsed) {
+      if (!activeCollapsed.has(el)) {
+        el.removeAttribute(COLLAPSED_ATTR);
+        currentlyCollapsed.delete(el);
+      }
+    }
+    for (const el of activeCollapsed) {
+      currentlyCollapsed.add(el);
     }
 
     timers.setCountdownActive(sawCountdown);

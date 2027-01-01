@@ -1,5 +1,6 @@
-import type { PopupSpec } from '@/const';
+import type { InlinePromoSpec, PopupSpec } from '@/const';
 import {
+  ANCHOR_AD_SELECTOR,
   CLOSE_TEXTS,
   DIALOG_SELECTOR,
   HIDDEN_ATTR,
@@ -131,6 +132,91 @@ export function hideOverlay(modal: HTMLElement, activeHidden: Set<Element>): voi
       activeHidden.add(sibling);
     }
   }
+}
+
+const LANDMARK_TAGS: ReadonlySet<string> = new Set(['MAIN', 'NAV', 'HEADER', 'FOOTER']);
+const UNSAFE_PROMO_WRAPPER_SELECTOR =
+  'main, nav, header, footer, input, form, video, canvas, iframe';
+
+export function findInlinePromoContainer(
+  titleEl: HTMLElement,
+  promo: InlinePromoSpec,
+  doc: Pick<Document, 'body' | 'documentElement'> = document,
+): HTMLElement | null {
+  let card: HTMLElement | null = null;
+  let current = titleEl.parentElement;
+
+  for (
+    let depth = 0;
+    depth < 8 && current && current !== doc.body && current !== doc.documentElement;
+    depth++
+  ) {
+    if (
+      current.id === 'root' ||
+      LANDMARK_TAGS.has(current.tagName) ||
+      current.querySelector(UNSAFE_PROMO_WRAPPER_SELECTOR)
+    ) {
+      break;
+    }
+    const text = normalize(current.textContent);
+    if (text.length > 220) break;
+    const hasBody = promo.bodyPhrases.some((phrase) => text.includes(phrase));
+    if (hasBody && text.includes(promo.ctaPhrase)) {
+      card = current;
+      break;
+    }
+    current = current.parentElement;
+  }
+
+  if (!card) return null;
+
+  // Walk up through dedicated rail wrapper(s) containing only this promo card
+  // so collapsing it removes the empty ad-rail box cleanly without affecting siblings.
+  const cardText = normalize(card.textContent);
+  let target = card;
+  let parent = card.parentElement;
+
+  for (
+    let depth = 0;
+    depth < 5 && parent && parent !== doc.body && parent !== doc.documentElement;
+    depth++
+  ) {
+    if (
+      parent.id === 'root' ||
+      LANDMARK_TAGS.has(parent.tagName) ||
+      parent.querySelector(UNSAFE_PROMO_WRAPPER_SELECTOR)
+    ) {
+      break;
+    }
+    if (normalize(parent.textContent) !== cardText) break;
+    target = parent;
+    parent = parent.parentElement;
+  }
+
+  return target;
+}
+
+export function hasVisibleAnchorAd(doc: Document = document, win: Window = window): boolean {
+  const candidates = doc.querySelectorAll(ANCHOR_AD_SELECTOR);
+  if (!candidates.length) return false;
+
+  const viewportHeight = win.innerHeight;
+  for (const el of candidates) {
+    if (!isVisible(el)) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.height < 30) continue;
+    const nearBottom = rect.bottom >= viewportHeight - 160 && rect.top >= viewportHeight - 240;
+    if (!nearBottom) continue;
+
+    let cur: HTMLElement | null = el;
+    while (cur && cur !== doc.body && cur !== doc.documentElement) {
+      const pos = win.getComputedStyle(cur).position;
+      if (pos === 'fixed' || pos === 'sticky') return true;
+      cur = cur.parentElement;
+    }
+  }
+
+  return false;
 }
 
 function isElementLike(node: Node | null): node is Element {
