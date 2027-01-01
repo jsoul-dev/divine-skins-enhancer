@@ -5,6 +5,14 @@ All notable changes to **Divine Skins Enhancer** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2027-01-02
+
+### Added
+- Native `sessionStorage` suppression at `document-start`: seeds `anchor-ad-dismissed="true"` (preventing the `#pb-slot-anchor` bar, its `ResizeObserver`, and its 30s refresh timer from mounting) and `adblockSuppressedByGift="1"` (skipping `divineskins.gg`'s `adsbygoogle.js` probe and DOM bait check altogether).
+- Seeds `donations.milestoneShown="100"` and clears stale `adblockReloadAttempts` in `localStorage` so download milestone prompts (10/25/50/100 installs) stay suppressed.
+- Automatic blocked-ad-loader detection (`installAdBlockDetector`): listens for blocked `aditude-loader.js` / `prebid-load.js` scripts (with a `load` fallback checking `window.__loadAditude.loaded` without `window.tude.refreshAdsViaDivMappings`) and collapses empty `"Loading ad..."` `.aditude-ad-container` slots and their empty wrappers across mod detail and download pages (`#pb-slot-incontent-2`, `#pb-slot-incontent-3-page`, fixed `160px` rails) without affecting non-adblocker users.
+- Zero-flash fallback auto-dismissal for post-download upsell modals (`Enjoying free mods?` and `See what Divine+ actually does`, with `Maybe later` fallback) for incognito or restricted-storage sessions.
+
 ## [1.2.0] - 2027-01-02
 
 ### Added
@@ -46,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scoped `/assets/` timer fast-forward for both the 3-second `Skip in 3s` upsell countdown and the 10-second `ready to download in ... seconds` download timer, leaving Cloudflare Turnstile and third-party scripts untouched.
 - Modular TypeScript + Vite (`vite-plugin-monkey`) build pipeline, unit test suite, CI workflow, and automated release/GitHub Pages publishing.
 
+[1.3.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.0.0...v1.0.1
