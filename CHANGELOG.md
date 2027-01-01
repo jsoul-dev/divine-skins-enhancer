@@ -5,6 +5,22 @@ All notable changes to **Divine Skins Enhancer** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2027-01-02
+
+### Added
+- Zero-flash CSS hiding for house-ad fallback cards (`a[data-house]`, `a[href*="src=house_ad"]`) and automatic collapse of empty right-rail ad `<aside>` containers (`.aditude-ad-container`, `[id^="pb-slot-"]`) so the mod catalog grid expands cleanly when ads are blocked.
+- Automatic `--anchor-ad-height: 0px` collapse on `<html>` whenever no visible bottom sticky anchor ad iframe is rendered, eliminating the 90px dead bottom gap without overlapping live ads for non-adblocker users.
+- Added `tests/dom.test.ts` covering split-node countdown mutations, idle attribute filtering, house-ad detection, and promo rail container boundaries.
+
+### Fixed
+- Hardened `isAppBundleStack()` to inspect all `https?://` stack frames (V8 and Firefox/Safari formats) and reject third-party origins, Sentry internal `_flushOutcomes`/`sendEnvelope` timers, and sibling userscript/extension callers that pass through Sentry's `setTimeout`/`setInterval` wrapper in `/assets/index-v2-*.js`.
+- Fixed `hideOverlay()` stopping backdrop lookup when a modal contains a semantic `<header>` and added `nextElementSibling` backdrop matching alongside `previousElementSibling`.
+- Added `fallbackButtonText: 'skip'` on `download-upsell` and refreshed suppression cookies/timestamps whenever a fallback popup is dismissed mid-session.
+
+### Changed
+- Eliminated idle full-DOM `TreeWalker` scans and per-scan `querySelectorAll` calls on `/mods/lol` by filtering non-dialog `class`/`style` mutations (`needsDeferredScan`), watching Radix UI's `data-state` attribute, skipping non-content tags (`SCRIPT`/`STYLE`/`NOSCRIPT`/`TEMPLATE`), and tracking hidden/collapsed elements in memory.
+- Added the `Secure` attribute to `adblockNoticeSeen` to match `divineskins.gg`'s own HTTPS cookie format.
+
 ## [1.1.0] - 2027-01-02
 
 ### Changed
@@ -30,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scoped `/assets/` timer fast-forward for both the 3-second `Skip in 3s` upsell countdown and the 10-second `ready to download in ... seconds` download timer, leaving Cloudflare Turnstile and third-party scripts untouched.
 - Modular TypeScript + Vite (`vite-plugin-monkey`) build pipeline, unit test suite, CI workflow, and automated release/GitHub Pages publishing.
 
+[1.2.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/jsoul-dev/divine-skins-enhancer/releases/tag/v1.0.0

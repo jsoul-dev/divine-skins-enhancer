@@ -5,10 +5,10 @@
     <img alt="Divine Skins Enhancer" src="./brand/logo-light.svg" width="430" />
   </picture>
 
-  <p><strong>Zero-flash popup suppression and instant download countdowns for <a href="https://divineskins.gg/">divineskins.gg</a>.</strong></p>
+  <p><strong>Zero-flash popup suppression, instant download countdowns, and clean ad-rail collapse for <a href="https://divineskins.gg/">divineskins.gg</a>.</strong></p>
 
   <p>
-    <a href="https://greasyfork.org/en/scripts/614192-divine-skins-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-1.1.0-8b44e8?style=flat-square" /></a>
+    <a href="https://greasyfork.org/en/scripts/614192-divine-skins-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-1.2.0-8b44e8?style=flat-square" /></a>
     <a href="https://greasyfork.org/en/scripts/614192-divine-skins-enhancer"><img alt="Greasy Fork" src="https://img.shields.io/badge/Greasy%20Fork-recommended-670000?style=flat-square" /></a>
     <a href="https://jsoul-dev.github.io/divine-skins-enhancer/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-direct%20install-2563eb?style=flat-square" /></a>
     <a href="https://github.com/jsoul-dev/divine-skins-enhancer/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" /></a>
@@ -36,7 +36,8 @@
 - **Pre-Load Adblock & Upsell Suppression (`@run-at document-start`)**: Sets `adblockNoticeSeen=1` and refreshes `divinePlus.postDownloadUpsellLastShown`, `divinePlus.videoUpsellShown`, and `donations.promptLastShown` before site scripts boot so `One small ask` and `Keep blocking ads?` modals never appear.
 - **Zero-Flash Pre-Paint Auto-Dismiss**: Hides matching modals and blurred backdrops (`opacity: 0; backdrop-filter: none; pointer-events: none`) via a synchronous `MutationObserver` before Frame 0 renders, then clicks the site's native `×` close button so React unmounts the dialog cleanly without scroll-lock or state glitches.
 - **Instant Download Countdowns**: Accelerates both the 3-second `Skip in 3s` upsell modal countdown and the 10-second `ready to download in ... seconds` download gate so the `.fantome` / `.modpkg` version list unlocks immediately.
-- **Cloudflare Turnstile & Third-Party Safe**: Timer acceleration is strictly scoped to `divineskins.gg`'s `/assets/` bundle and activates only while a recognized countdown is visibly rendered — Cloudflare Turnstile, `Date.now()`, and all third-party scripts remain completely untouched.
+- **Clean Ad-Rail & Anchor Gap Collapse**: Hides `data-house` / `src=house_ad` fallback donation cards (such as `Help keep Divine running`) at `document-start`, collapses empty right-rail ad `<aside>` columns so the mod grid expands cleanly, and zeroes out the unused `--anchor-ad-height: 90px` bottom gap whenever no live anchor ad is rendered.
+- **Cloudflare Turnstile, Sentry & Sibling-Script Safe**: Timer acceleration enforces strict first-party `divineskins.gg` `/assets/` stack verification and activates only while a recognized countdown is visibly rendered — Cloudflare Turnstile, `Date.now()`, Sentry-wrapped third-party scripts, and sibling userscripts/extensions remain completely untouched.
 
 ---
 

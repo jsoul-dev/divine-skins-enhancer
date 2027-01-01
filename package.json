@@ -1,7 +1,7 @@
 {
   "name": "divine-skins-enhancer",
-  "version": "1.1.0",
-  "description": "Zero-flash popup suppression and instant download countdowns for divineskins.gg.",
+  "version": "1.2.0",
+  "description": "Zero-flash popup suppression, instant download countdowns, and clean ad-rail collapse for divineskins.gg.",
   "author": "jsoul-dev",
   "license": "MIT",
   "repository": {
