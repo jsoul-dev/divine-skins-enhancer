@@ -2,7 +2,7 @@
   <img alt="DivineSkins Enhancer" src="./brand/icon.svg" width="72" height="72" />
   <h1>DivineSkins Enhancer</h1>
 
-  <p><strong>Zero-flash adblock &amp; upsell popup suppression plus instant download countdown fast-forwarding for <a href="https://divineskins.gg/">divineskins.gg</a>.</strong></p>
+  <p><strong>Zero-flash popup suppression and instant download countdowns for <a href="https://divineskins.gg/">divineskins.gg</a>.</strong></p>
 
   <p>
     <a href="https://greasyfork.org/en/scripts/614192-divineskins-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0-e11d48?style=flat-square" /></a>
