@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DIALOG_SELECTOR, HIDDEN_ATTR, INLINE_PROMO_MAP } from '@/const';
-import { findInlinePromoContainer, hasRelevantMutation, needsDeferredScan } from '@/dom';
+import {
+  findInlinePromoContainer,
+  hasRelevantMutation,
+  matchInlinePromo,
+  needsDeferredScan,
+} from '@/dom';
 
 interface FakeElement {
   nodeType: number;
@@ -211,4 +216,50 @@ test('findInlinePromoContainer collapses dedicated aside rail wrapper without to
     }),
     null,
   );
+});
+
+test('matchInlinePromo and findInlinePromoContainer collapse split Celestial promo banner safely', () => {
+  const promoText =
+    'Still installing by hand? Join over 100K players who use the Celestial Launcher. One-click install Auto-updates Game integration Download Celestial';
+
+  const html = makeEl('HTML');
+  const body = makeEl('BODY', { parentElement: html });
+  const main = makeEl('MAIN', {
+    textContent: `Back ${promoText} Aventurine Lee Sin`,
+    parentElement: body,
+  });
+  const column = makeEl('DIV', {
+    textContent: `Back ${promoText} Aventurine Lee Sin`,
+    parentElement: main,
+  });
+  const promoSection = makeEl('DIV', {
+    textContent: promoText,
+    parentElement: column,
+  });
+  const headingWrap = makeEl('DIV', {
+    textContent: 'Still installing by hand? Join over 100K players who use the Celestial Launcher.',
+    parentElement: promoSection,
+  });
+  const h1 = makeEl('H1', {
+    textContent: 'Still installing by hand?',
+    parentElement: headingWrap,
+  });
+  const span = makeEl('SPAN', {
+    textContent: 'by hand?',
+    parentElement: h1,
+  });
+
+  const fromHeading = matchInlinePromo('still installing', h1 as unknown as HTMLElement);
+  assert.equal(fromHeading?.promo.id, 'download-celestial-promo');
+  assert.equal(fromHeading?.titleEl, h1 as unknown as HTMLElement);
+
+  const fromSpan = matchInlinePromo('by hand?', span as unknown as HTMLElement);
+  assert.equal(fromSpan?.promo.id, 'download-celestial-promo');
+  assert.equal(fromSpan?.titleEl, h1 as unknown as HTMLElement);
+
+  const target = findInlinePromoContainer(fromHeading!.titleEl, fromHeading!.promo, {
+    body: body as unknown as HTMLElement,
+    documentElement: html as unknown as HTMLElement,
+  });
+  assert.equal(target, promoSection);
 });

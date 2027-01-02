@@ -3,6 +3,7 @@ import {
   applySuppressionFlags,
   injectHideStyle,
   installAdBlockDetector,
+  setDownloadPageState,
   setNoAnchorAdState,
 } from '@/suppression';
 import { installTimerAccelerator } from '@/timers';
@@ -10,6 +11,7 @@ import { installTimerAccelerator } from '@/timers';
 // 1. Suppress adblock, anchor-ad, and upsell popups immediately at document-start before site scripts run
 applySuppressionFlags();
 injectHideStyle();
+setDownloadPageState();
 setNoAnchorAdState(true);
 
 document.addEventListener('visibilitychange', () => {

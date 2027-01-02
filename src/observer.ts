@@ -3,7 +3,6 @@ import {
   COLLAPSED_ATTR,
   DOWNLOAD_COUNTDOWN_RE,
   HIDDEN_ATTR,
-  INLINE_PROMO_MAP,
   MAX_RETRIES,
   NON_CONTENT_TAGS,
   SKIP_COUNTDOWN_RE,
@@ -20,12 +19,14 @@ import {
   hasVisibleAnchorAd,
   hideOverlay,
   isVisible,
+  matchInlinePromo,
   needsDeferredScan,
 } from '@/dom';
 import {
   applySuppressionFlags,
   injectHideStyle,
   isAdLoaderBlocked,
+  setDownloadPageState,
   setNoAnchorAdState,
 } from '@/suppression';
 import type { TimerAccelerator } from '@/timers';
@@ -41,6 +42,7 @@ export function startPopupObserver(timers: TimerAccelerator): { scan: () => void
   function scan(): void {
     if (!document.body) return;
     injectHideStyle();
+    setDownloadPageState();
     setNoAnchorAdState(!hasVisibleAnchorAd());
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -68,12 +70,13 @@ export function startPopupObserver(timers: TimerAccelerator): { scan: () => void
       }
 
       if (allowInlinePromos) {
-        const promo = INLINE_PROMO_MAP.get(text);
+        const promoMatch = matchInlinePromo(text, parentEl);
         if (
-          promo &&
-          (Boolean(parentEl.closest(`[${COLLAPSED_ATTR}="1"]`)) || isVisible(parentEl))
+          promoMatch &&
+          (Boolean(promoMatch.titleEl.closest(`[${COLLAPSED_ATTR}="1"]`)) ||
+            isVisible(promoMatch.titleEl))
         ) {
-          const container = findInlinePromoContainer(parentEl, promo);
+          const container = findInlinePromoContainer(promoMatch.titleEl, promoMatch.promo);
           if (container) {
             container.setAttribute(COLLAPSED_ATTR, '1');
             activeCollapsed.add(container);
@@ -176,8 +179,16 @@ export function startPopupObserver(timers: TimerAccelerator): { scan: () => void
       return;
     }
 
+    let lastPathname = window.location.pathname;
     const observer = new MutationObserver((records) => {
-      if (timers.isCountdownActive() || currentlyHidden.size > 0 || hasRelevantMutation(records)) {
+      const pathnameChanged = window.location.pathname !== lastPathname;
+      if (
+        pathnameChanged ||
+        timers.isCountdownActive() ||
+        currentlyHidden.size > 0 ||
+        hasRelevantMutation(records)
+      ) {
+        lastPathname = window.location.pathname;
         consecutiveRetries = 0;
         scan();
       } else if (needsDeferredScan(records)) {

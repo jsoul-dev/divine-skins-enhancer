@@ -5,9 +5,15 @@ import {
   ADS_BLOCKED_ATTR,
   AD_LOADER_URL_RE,
   ANCHOR_AD_DISMISSED_KEY,
+  BULK_INSTALL_SELECTOR,
+  CELESTIAL_PROMO_SELECTOR,
   COLLAPSED_ATTR,
   DONATIONS_MILESTONE_KEY,
   DONATIONS_PROMPT_KEY,
+  DOWNLOAD_HERO_SPACER_SELECTOR,
+  DOWNLOAD_PAGE_ATTR,
+  DOWNLOAD_PAGE_RE,
+  HEADER_DIVINE_PLUS_SELECTOR,
   HIDDEN_ATTR,
   HOUSE_AD_SELECTOR,
   LEGACY_CACHE_KEY,
@@ -81,8 +87,14 @@ export function injectHideStyle(doc: Document = document): void {
     }
     [${COLLAPSED_ATTR}="1"],
     ${HOUSE_AD_SELECTOR},
+    ${HEADER_DIVINE_PLUS_SELECTOR},
+    ${BULK_INSTALL_SELECTOR},
+    html[${DOWNLOAD_PAGE_ATTR}="1"] ${CELESTIAL_PROMO_SELECTOR},
     html[${ADS_BLOCKED_ATTR}="1"] .aditude-ad-container:not(:has(iframe)) {
       display: none !important;
+    }
+    html[${DOWNLOAD_PAGE_ATTR}="1"] ${DOWNLOAD_HERO_SPACER_SELECTOR} {
+      padding-top: 2rem !important;
     }
     html[${NO_ANCHOR_AD_ATTR}="1"] {
       --anchor-ad-height: 0px !important;
@@ -105,6 +117,13 @@ export function setHtmlFlag(attr: string, enabled: boolean, doc: Document = docu
 
 export function setNoAnchorAdState(collapsed: boolean, doc: Document = document): void {
   setHtmlFlag(NO_ANCHOR_AD_ATTR, collapsed, doc);
+}
+
+export function setDownloadPageState(
+  pathname: string = window.location.pathname,
+  doc: Document = document,
+): void {
+  setHtmlFlag(DOWNLOAD_PAGE_ATTR, DOWNLOAD_PAGE_RE.test(pathname), doc);
 }
 
 export function isAdLoaderBlocked(doc: Document = document): boolean {

@@ -17,6 +17,7 @@ export const HIDDEN_ATTR = 'data-ds-hidden';
 export const COLLAPSED_ATTR = 'data-ds-collapsed';
 export const NO_ANCHOR_AD_ATTR = 'data-ds-no-anchor-ad';
 export const ADS_BLOCKED_ATTR = 'data-ds-ads-blocked';
+export const DOWNLOAD_PAGE_ATTR = 'data-ds-download-page';
 export const STYLE_ELEMENT_ID = 'ds-enhancer-style';
 export const LEGACY_CACHE_KEY = '__ds_popup_suppression_v1';
 
@@ -32,6 +33,15 @@ export const AD_LOADER_URL_RE = /(?:aditude-loader\.js|prebid-load\.js)/i;
 
 export const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog';
 export const HOUSE_AD_SELECTOR = 'a[data-house], a[href*="src=house_ad"]';
+export const HEADER_DIVINE_PLUS_SELECTOR =
+  'header a[href="/divine-plus"], header a[href^="/divine-plus?"]';
+export const BULK_INSTALL_SELECTOR = [
+  'button[title*="Celestial" i][title*="Divine+" i]',
+  'main button:has(svg.lucide-list-checks):has(svg.lucide-crown)',
+].join(', ');
+export const CELESTIAL_PROMO_SELECTOR =
+  'main div.text-center:has(h1):has(a[href="/install-mods"], a[href^="/install-mods?"])';
+export const DOWNLOAD_HERO_SPACER_SELECTOR = 'main div[class*="pt-[120px]"]';
 export const AD_CONTAINER_SELECTOR = '.aditude-ad-container, [id^="pb-slot-"]';
 export const AD_RAIL_MARKER_SELECTOR = `${AD_CONTAINER_SELECTOR}, ${HOUSE_AD_SELECTOR}`;
 export const ANCHOR_AD_SELECTOR = [
@@ -51,7 +61,9 @@ export const NON_CONTENT_TAGS: ReadonlySet<string> = new Set([
   'NOSCRIPT',
   'TEMPLATE',
 ]);
-export const SUPPORT_PAGE_RE = /^\/(support|donate|donations|divine-plus|pricing)(?:\/|$)/i;
+export const SUPPORT_PAGE_RE =
+  /^\/(support|donate|donations|divine-plus|pricing|install-mods)(?:\/|$)/i;
+export const DOWNLOAD_PAGE_RE = /^\/download(?:\/|$)/i;
 
 export const INLINE_PROMOS: readonly InlinePromoSpec[] = [
   {
@@ -59,6 +71,12 @@ export const INLINE_PROMOS: readonly InlinePromoSpec[] = [
     title: 'help keep divine running',
     bodyPhrases: ['donations help pay the server bill', 'run by a few people as a hobby'],
     ctaPhrase: 'support divine',
+  },
+  {
+    id: 'download-celestial-promo',
+    title: 'still installing by hand?',
+    bodyPhrases: ['celestial launcher', 'one-click install'],
+    ctaPhrase: 'download celestial',
   },
 ];
 
@@ -69,7 +87,7 @@ export const INLINE_PROMO_MAP: ReadonlyMap<string, InlinePromoSpec> = new Map(
 export const SKIP_COUNTDOWN_RE = /skip\s+in\s*\d+\s*s/i;
 export const DOWNLOAD_COUNTDOWN_RE = /ready\s+to\s+download\s+in\s*\d+\s*seconds?/i;
 export const QUICK_MATCH_RE =
-  /tired of waiting\?|one small ask|keep blocking ads\?|enjoying free mods\?|see what divine\+ actually does|help keep divine running|ready to download in|skip\s+in\s*\d+\s*s/i;
+  /tired of waiting\?|one small ask|keep blocking ads\?|enjoying free mods\?|see what divine\+ actually does|help keep divine running|still installing|ready to download in|skip\s+in\s*\d+\s*s/i;
 
 export const POPUPS: readonly PopupSpec[] = [
   {

@@ -8,6 +8,7 @@ import {
   DIALOG_SELECTOR,
   HIDDEN_ATTR,
   HOUSE_AD_SELECTOR,
+  INLINE_PROMO_MAP,
   NON_CONTENT_TAGS,
   QUICK_MATCH_RE,
   SKIP_COUNTDOWN_RE,
@@ -140,8 +141,29 @@ export function hideOverlay(modal: HTMLElement, activeHidden: Set<Element>): voi
 }
 
 const LANDMARK_TAGS: ReadonlySet<string> = new Set(['MAIN', 'NAV', 'HEADER', 'FOOTER']);
+const HEADING_TAGS: ReadonlySet<string> = new Set(['H1', 'H2', 'H3', 'H4']);
 const UNSAFE_PROMO_WRAPPER_SELECTOR =
   'main, nav, header, footer, input, form, video, canvas, iframe';
+
+export function matchInlinePromo(
+  normalizedText: string,
+  parentEl: HTMLElement,
+): { promo: InlinePromoSpec; titleEl: HTMLElement } | null {
+  const direct = INLINE_PROMO_MAP.get(normalizedText);
+  if (direct) return { promo: direct, titleEl: parentEl };
+
+  const heading = HEADING_TAGS.has(parentEl.tagName)
+    ? parentEl
+    : INLINE_WRAPPER_TAGS.has(parentEl.tagName) &&
+        parentEl.parentElement &&
+        HEADING_TAGS.has(parentEl.parentElement.tagName)
+      ? parentEl.parentElement
+      : null;
+
+  if (!heading) return null;
+  const headingPromo = INLINE_PROMO_MAP.get(normalize(heading.textContent));
+  return headingPromo ? { promo: headingPromo, titleEl: heading } : null;
+}
 
 export function findInlinePromoContainer(
   titleEl: HTMLElement,
@@ -164,7 +186,7 @@ export function findInlinePromoContainer(
       break;
     }
     const text = normalize(current.textContent);
-    if (text.length > 220) break;
+    if (text.length > 260) break;
     const hasBody = promo.bodyPhrases.some((phrase) => text.includes(phrase));
     if (hasBody && text.includes(promo.ctaPhrase)) {
       card = current;

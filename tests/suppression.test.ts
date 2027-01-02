@@ -6,8 +6,13 @@ import {
   ADBLOCK_SUPPRESSED_GIFT_KEY,
   ADS_BLOCKED_ATTR,
   ANCHOR_AD_DISMISSED_KEY,
+  BULK_INSTALL_SELECTOR,
+  CELESTIAL_PROMO_SELECTOR,
   DONATIONS_MILESTONE_KEY,
   DONATIONS_PROMPT_KEY,
+  DOWNLOAD_HERO_SPACER_SELECTOR,
+  DOWNLOAD_PAGE_ATTR,
+  HEADER_DIVINE_PLUS_SELECTOR,
   LEGACY_CACHE_KEY,
   NO_ANCHOR_AD_ATTR,
   POST_DOWNLOAD_UPSELL_KEY,
@@ -15,7 +20,9 @@ import {
 } from '@/const';
 import {
   applySuppressionFlags,
+  injectHideStyle,
   installAdBlockDetector,
+  setDownloadPageState,
   setNoAnchorAdState,
   type AdBlockDetectorHost,
 } from '@/suppression';
@@ -100,6 +107,48 @@ test('setNoAnchorAdState toggles data-ds-no-anchor-ad on documentElement without
   setNoAnchorAdState(false, fakeDoc);
   assert.equal(attrs.has(NO_ANCHOR_AD_ATTR), false);
   assert.equal(writes, 2);
+});
+
+test('setDownloadPageState toggles data-ds-download-page strictly on /download routes', () => {
+  const attrs = new Map<string, string>();
+  const fakeDoc = {
+    documentElement: {
+      getAttribute: (name: string) => attrs.get(name) ?? null,
+      hasAttribute: (name: string) => attrs.has(name),
+      setAttribute: (name: string, value: string) => attrs.set(name, value),
+      removeAttribute: (name: string) => attrs.delete(name),
+    },
+  } as unknown as Document;
+
+  setDownloadPageState('/download/Seweski/aventurine-lee-sin', fakeDoc);
+  assert.equal(attrs.get(DOWNLOAD_PAGE_ATTR), '1');
+
+  setDownloadPageState('/mods/lol', fakeDoc);
+  assert.equal(attrs.has(DOWNLOAD_PAGE_ATTR), false);
+
+  setDownloadPageState('/', fakeDoc);
+  assert.equal(attrs.has(DOWNLOAD_PAGE_ATTR), false);
+});
+
+test('injectHideStyle includes zero-flash rules for Divine+, Bulk install, and Celestial promo', () => {
+  let appendedStyle: { id: string; textContent: string } | null = null;
+  const fakeDoc = {
+    getElementById: () => null,
+    head: {
+      appendChild(el: { id: string; textContent: string }) {
+        appendedStyle = el;
+      },
+    },
+    createElement: () => ({ id: '', textContent: '' }),
+  } as unknown as Document;
+
+  injectHideStyle(fakeDoc);
+  assert.ok(appendedStyle);
+  const css = (appendedStyle as { id: string; textContent: string }).textContent;
+  assert.ok(css.includes(HEADER_DIVINE_PLUS_SELECTOR));
+  assert.ok(css.includes(BULK_INSTALL_SELECTOR));
+  assert.ok(css.includes(`html[${DOWNLOAD_PAGE_ATTR}="1"] ${CELESTIAL_PROMO_SELECTOR}`));
+  assert.ok(css.includes(`html[${DOWNLOAD_PAGE_ATTR}="1"] ${DOWNLOAD_HERO_SPACER_SELECTOR}`));
 });
 
 test('installAdBlockDetector marks blocked Aditude scripts and ignores healthy or app scripts', () => {
