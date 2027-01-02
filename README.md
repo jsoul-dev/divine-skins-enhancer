@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./brand/logo-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./brand/logo-light.svg" />
-    <img alt="Divine Skins Enhancer" src="./brand/logo-light.svg" width="430" />
+    <img alt="Divine Skins Enhancer" src="./brand/logo-adaptive.svg" width="430" />
   </picture>
 
   <p><strong>Zero-flash popup suppression, instant download countdowns, and clean ad-rail collapse for <a href="https://divineskins.gg/">divineskins.gg</a>.</strong></p>

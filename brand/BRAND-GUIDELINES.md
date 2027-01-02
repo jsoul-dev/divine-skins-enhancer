@@ -8,6 +8,7 @@ The **Spark Forward** mark pairs `divineskins.gg`'s 4-point celestial star and s
 |---|---|
 | `brand/icon.svg` | Primary rounded-square tile icon (userscript `@icon`, favicon) |
 | `brand/logo-dark.svg` / `brand/logo-light.svg` | Horizontal lockups (transparent) for dark and light surfaces (`README.md`, GitHub Pages) |
+| `brand/logo-adaptive.svg` | Single adaptive horizontal lockup using `@media (prefers-color-scheme: dark)` for `<img>`-only embeds (e.g. Greasy Fork) |
 | `brand/stacked-dark.svg` / `brand/stacked-light.svg` | Stacked lockups for square cards, banners, and social previews |
 | `brand/wordmark-dark.svg` / `brand/wordmark-light.svg` | Outlined wordmarks without the symbol |
 | `brand/symbol-color.svg` | Transparent 2-colour standalone symbol master |
