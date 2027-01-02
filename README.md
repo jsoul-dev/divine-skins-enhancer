@@ -8,7 +8,7 @@
   <p><strong>Zero-flash popup suppression, instant download countdowns, and clean ad-rail collapse for <a href="https://divineskins.gg/">divineskins.gg</a>.</strong></p>
 
   <p>
-    <a href="https://greasyfork.org/en/scripts/614192-divine-skins-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-1.3.0-8b44e8?style=flat-square" /></a>
+    <a href="https://greasyfork.org/en/scripts/614192-divine-skins-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-1.4.0-8b44e8?style=flat-square" /></a>
     <a href="https://greasyfork.org/en/scripts/614192-divine-skins-enhancer"><img alt="Greasy Fork" src="https://img.shields.io/badge/Greasy%20Fork-recommended-670000?style=flat-square" /></a>
     <a href="https://jsoul-dev.github.io/divine-skins-enhancer/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-direct%20install-2563eb?style=flat-square" /></a>
     <a href="https://github.com/jsoul-dev/divine-skins-enhancer/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" /></a>
@@ -37,6 +37,7 @@
 - **Zero-Flash Pre-Paint Auto-Dismiss**: Hides matching modals (`One small ask`, `Keep blocking ads?`, `Tired of waiting?`, `Enjoying free mods?`, `See what Divine+ actually does`) and blurred backdrops (`opacity: 0; backdrop-filter: none; pointer-events: none`) via a synchronous `MutationObserver` before Frame 0 renders, then clicks the site's native close button so React unmounts the dialog cleanly without scroll-lock or state glitches.
 - **Instant Download Countdowns**: Accelerates both the 3-second `Skip in 3s` upsell modal countdown and the 10-second `ready to download in ... seconds` download gate so the `.fantome` / `.modpkg` version list unlocks immediately.
 - **Clean Ad-Rail, Blocked Slot & Anchor Gap Collapse**: Hides `data-house` / `src=house_ad` fallback donation cards (such as `Help keep Divine running`) at `document-start`, collapses empty right-rail `<aside>` columns and blocked `"Loading ad..."` `.aditude-ad-container` slots (including mod-detail and download-page `728×90` banners and fixed `160px` rails), and zeroes out the unused `--anchor-ad-height: 90px` bottom gap whenever no live anchor ad is rendered.
+- **Zero-Flash Upsell & Promo UI Cleanup**: Hides the navbar `Get Divine+` CTA (desktop and mobile drawer), the mods toolbar `Bulk install` Divine+ button, and the `/download/*` `"Still installing by hand?"` Celestial Launcher promo banner (tightening top spacing cleanly without touching the homepage, `/install-mods`, or footer links).
 - **Cloudflare Turnstile, Sentry & Sibling-Script Safe**: Timer acceleration enforces strict first-party `divineskins.gg` `/assets/` stack verification and activates only while a recognized countdown is visibly rendered — Cloudflare Turnstile, `Date.now()`, Sentry-wrapped third-party scripts, and sibling userscripts/extensions remain completely untouched.
 
 ---

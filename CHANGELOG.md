@@ -5,6 +5,13 @@ All notable changes to **Divine Skins Enhancer** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2027-01-02
+
+### Added
+- Zero-flash CSS hiding at `document-start` for the navbar `Get Divine+` CTA (`header a[href="/divine-plus"]`, covering both the desktop button with seasonal snow-cap overlay and the mobile menu drawer while keeping the footer link intact).
+- Zero-flash CSS hiding for the mods toolbar `Bulk install` Divine+ button (`button[title*="Celestial" i][title*="Divine+" i]` and `main button:has(svg.lucide-list-checks):has(svg.lucide-crown)`), preserving sibling `Relevance`, `Preferences`, and `Surprise me` controls.
+- Route-scoped zero-flash hiding (`html[data-ds-download-page="1"]`) for the `/download/*` `"Still installing by hand?"` Celestial Launcher promo banner, plus top-padding tightening (`md:pt-[120px]` → `2rem`) and a synchronous `MutationObserver` split-heading fallback (`matchInlinePromo`) that tracks SPA route transitions while leaving the homepage and `/install-mods` untouched.
+
 ## [1.3.0] - 2027-01-02
 
 ### Added
@@ -54,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scoped `/assets/` timer fast-forward for both the 3-second `Skip in 3s` upsell countdown and the 10-second `ready to download in ... seconds` download timer, leaving Cloudflare Turnstile and third-party scripts untouched.
 - Modular TypeScript + Vite (`vite-plugin-monkey`) build pipeline, unit test suite, CI workflow, and automated release/GitHub Pages publishing.
 
+[1.4.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/jsoul-dev/divine-skins-enhancer/compare/v1.0.1...v1.1.0
